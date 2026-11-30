@@ -43,11 +43,6 @@ class PolicymakerSideNav extends BlockBase implements ContainerFactoryPluginInte
   private const string MENU_NAME = 'main';
 
   /**
-   * Cacheability of the menu tree used in the navigation.
-   */
-  protected CacheableMetadata $menuCacheability;
-
-  /**
    * Whether the policymaker has been resolved for the current request.
    */
   protected bool $policymakerResolved = FALSE;
@@ -68,7 +63,6 @@ class PolicymakerSideNav extends BlockBase implements ContainerFactoryPluginInte
     private readonly LanguageManagerInterface $languageManager,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
-    $this->menuCacheability = new CacheableMetadata();
   }
 
   /**
@@ -88,9 +82,10 @@ class PolicymakerSideNav extends BlockBase implements ContainerFactoryPluginInte
       'language' => $this->languageManager->getCurrentLanguage(),
     ]);
 
+    $cacheability = new CacheableMetadata();
     $build = [
       '#theme' => 'policymaker_side_navigation',
-      '#items' => $this->getItems($policymaker),
+      '#items' => $this->getItems($policymaker, $cacheability),
       '#menu_attributes' => new Attribute(['class' => 'menu']),
       '#menu_link_parent' => [
         'title' => $this->t('Browse policymakers'),
@@ -103,7 +98,7 @@ class PolicymakerSideNav extends BlockBase implements ContainerFactoryPluginInte
       ],
     ];
 
-    $this->menuCacheability
+    $cacheability
       ->addCacheTags(['config:system.menu.' . self::MENU_NAME])
       ->addCacheableDependency($policymaker)
       ->applyTo($build);
@@ -139,6 +134,8 @@ class PolicymakerSideNav extends BlockBase implements ContainerFactoryPluginInte
    *
    * @param \Drupal\paatokset_ahjo_api\Entity\Policymaker $policymaker
    *   The policymaker.
+   * @param \Drupal\Core\Cache\CacheableMetadata $cacheability
+   *   Collects the cacheability of the items.
    *
    * @return array
    *   Array of items:
@@ -146,12 +143,12 @@ class PolicymakerSideNav extends BlockBase implements ContainerFactoryPluginInte
    *    - url: url of type \Drupal\core\Url
    *    - attributes: element attributes
    */
-  private function getItems(Policymaker $policymaker): array {
+  private function getItems(Policymaker $policymaker, CacheableMetadata $cacheability): array {
     $currentPath = Url::fromRoute('<current>')->toString();
 
     $items = array_merge(
       $this->getDynamicLinks($policymaker),
-      $this->getMenuLinks($policymaker),
+      $this->getMenuLinks($policymaker, $cacheability),
       $this->getCustomLinks($policymaker),
     );
 
@@ -235,11 +232,13 @@ class PolicymakerSideNav extends BlockBase implements ContainerFactoryPluginInte
    *
    * @param \Drupal\node\NodeInterface $policymaker
    *   Policymaker node.
+   * @param \Drupal\Core\Cache\CacheableMetadata $cacheability
+   *   Collects the cacheability of the menu tree.
    *
    * @return array
    *   Menu links under current policymaker.
    */
-  protected function getMenuLinks(NodeInterface $policymaker): array {
+  protected function getMenuLinks(NodeInterface $policymaker, CacheableMetadata $cacheability): array {
     $links = $this->menuLinkManager->loadLinksByRoute(
       'entity.node.canonical',
       ['node' => $policymaker->id()],
@@ -268,7 +267,7 @@ class PolicymakerSideNav extends BlockBase implements ContainerFactoryPluginInte
         ],
       ]);
       $build = $this->menuTree->build($tree);
-      $this->menuCacheability->addCacheableDependency(CacheableMetadata::createFromRenderArray($build));
+      $cacheability->addCacheableDependency(CacheableMetadata::createFromRenderArray($build));
 
       if (!empty($build['#items'])) {
         return array_values($build['#items']);
