@@ -154,8 +154,8 @@ export const DateFilter = () => {
             theme={ButtonPresetTheme.Black}
           >
             {calendarActive
-              ? Drupal.t('Show predefined date ranges', {}, { context: 'Decisions search' })
-              : Drupal.t('Choose custom date range', {}, { context: 'Decisions search' })}
+              ? Drupal.t('Show preset date ranges', {}, { context: 'Decisions search' })
+              : Drupal.t('Choose your date range', {}, { context: 'Decisions search' })}
           </Button>
         </div>
       </Collapsible>

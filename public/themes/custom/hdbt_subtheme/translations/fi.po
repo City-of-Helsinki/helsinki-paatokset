@@ -166,11 +166,11 @@ msgid "Choose dates"
 msgstr "Valitse ajankohta"
 
 msgctxt "Decisions search"
-msgid "Choose custom date range"
-msgstr "Valitse oma aikaväli"
+msgid "Choose your date range"
+msgstr "Määritä oma aikaväli"
 
 msgctxt "Decisions search"
-msgid "Show predefined date ranges"
+msgid "Show preset date ranges"
 msgstr "Näytä valmiit aikavälit"
 
 msgctxt "Decisions search"
