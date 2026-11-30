@@ -51,6 +51,8 @@ class CaseBundle extends Node implements AhjoUpdatableInterface, Confidentiality
       $tags[] = self::getCaseCacheTag($diaryNumber);
     }
 
+    // If the case's diary number changed,
+    // invalidate the old diary number too.
     $original = $this->getOriginal();
     if ($original instanceof self && ($diaryNumber = $original->getDiaryNumber())) {
       $tags[] = self::getCaseCacheTag($diaryNumber);
