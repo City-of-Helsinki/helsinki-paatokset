@@ -166,12 +166,12 @@ msgid "Choose dates"
 msgstr "Valitse ajankohta"
 
 msgctxt "Decisions search"
-msgid "Choose range"
-msgstr "Valitse päivämäärät"
+msgid "Choose your date range"
+msgstr "Määritä oma aikaväli"
 
 msgctxt "Decisions search"
-msgid "Back"
-msgstr "Takaisin"
+msgid "Show preset date ranges"
+msgstr "Näytä valmiit aikavälit"
 
 msgctxt "Decisions search"
 msgid "Past week"
@@ -191,7 +191,7 @@ msgstr "Alkamispäivä"
 
 msgctxt "Decisions search"
 msgid "End date"
-msgstr "Päättymispäivä"
+msgstr "Loppumispäivä"
 
 msgctxt "Decisions search"
 msgid "All dates"
