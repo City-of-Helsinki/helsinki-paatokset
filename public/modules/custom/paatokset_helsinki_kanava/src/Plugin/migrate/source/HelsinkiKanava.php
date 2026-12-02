@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\paatokset_helsinki_kanava\Plugin\migrate\source;
 
+use Drupal\Core\DependencyInjection\AutowiredInstanceTrait;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Url;
 use Drupal\migrate\Attribute\MigrateSource;
@@ -13,6 +14,7 @@ use Drupal\paatokset_helsinki_kanava\CouncilMeetings;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\GuzzleException;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -22,6 +24,8 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
   id: 'helsinki_kanava'
 )]
 final class HelsinkiKanava extends SourcePluginBase implements ContainerFactoryPluginInterface {
+
+  use AutowiredInstanceTrait;
 
   /**
    * Constructs a new instance.
@@ -39,6 +43,7 @@ final class HelsinkiKanava extends SourcePluginBase implements ContainerFactoryP
     MigrationInterface $migration,
     protected readonly ClientInterface $httpClient,
     protected readonly CouncilMeetings $councilMeetings,
+    #[Autowire(service: 'logger.channel.paatokset_helsinki_kanava')]
     protected readonly LoggerInterface $logger,
   ) {
     if (!isset($configuration['ids'])) {
@@ -50,23 +55,15 @@ final class HelsinkiKanava extends SourcePluginBase implements ContainerFactoryP
 
   /**
    * {@inheritdoc}
+   *
+   * @phpstan-param array<string, mixed> $configuration
+   * @phpstan-param string $plugin_id
+   * @phpstan-param mixed $plugin_definition
+   *
+   * @throws \Drupal\migrate\MigrateException
    */
-  public static function create(
-    ContainerInterface $container,
-    array $configuration,
-    $plugin_id,
-    $plugin_definition,
-    ?MigrationInterface $migration = NULL,
-  ): self {
-    return new self(
-      $configuration,
-      $plugin_id,
-      $plugin_definition,
-      $migration,
-      $container->get(ClientInterface::class),
-      $container->get(CouncilMeetings::class),
-      $container->get('logger.channel.paatokset_helsinki_kanava'),
-    );
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition, ?MigrationInterface $migration = NULL): static {
+    return self::createInstanceAutowired($container, $configuration, $plugin_id, $plugin_definition, $migration);
   }
 
   /**
