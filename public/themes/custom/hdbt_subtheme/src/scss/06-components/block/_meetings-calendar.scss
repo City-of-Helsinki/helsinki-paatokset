@@ -19,11 +19,18 @@
   h2 {
     @include font('special.card_title');
     margin: 0 $spacing;
+    order: 2;
     text-align: center;
     text-transform: capitalize;
 
     @include breakpoint($breakpoint-s) {
       margin: 0 $spacing-double;
+    }
+
+    // Focus is moved to the heading when the month is changed.
+    &:focus {
+      outline: 3px solid $color-black;
+      outline-offset: 2px;
     }
   }
 
@@ -47,8 +54,27 @@
     }
   }
 
+  // DOM order is heading, previous, next. Keep the visual order as
+  // previous, heading, next.
+  .meetings-calendar__month-button--previous {
+    order: 1;
+  }
+
+  .meetings-calendar__month-button--next {
+    order: 3;
+  }
+
   .meetings-calendar__month-button--disabled {
     color: $color-silver-medium-light;
+  }
+}
+
+.meetings-calendar__next-meeting {
+  margin-top: -$spacing;
+  text-align: center;
+
+  @include breakpoint($breakpoint-l) {
+    margin-top: -$spacing-double;
   }
 }
 
@@ -74,6 +100,54 @@
       position: absolute;
       right: 0;
     }
+  }
+}
+
+// Mobile header heights from hdbt (06-components/layout/_header.scss).
+$-branding-height-mobile: 65px;
+$-language-block-height: 52px;
+
+.meetings-calendar__header-container {
+  --meetings-calendar-toolbar-offset: 0px;
+  --meetings-calendar-language-offset: #{$-language-block-height};
+  background-color: $color-white;
+  border-bottom: 1px solid transparent;
+  left: 0;
+  padding: $spacing;
+  position: sticky;
+  right: 0;
+  top: calc(var(--meetings-calendar-toolbar-offset) + #{$-branding-height-mobile} + var(--meetings-calendar-language-offset));
+
+  // Same as language switcher transition
+  transition: top 0.3s ease 1s; // stylelint-disable-line plugin/no-low-performance-animation-properties
+  width: 100%;
+  z-index: 100;
+
+  // Logged-in users
+  .toolbar-vertical &,
+  .toolbar-horizontal & {
+    --meetings-calendar-toolbar-offset: var(--drupal-toolbar-height, 0px);
+  }
+
+  body:has(.language-wrapper.scroll-up) & {
+    --meetings-calendar-language-offset: 0px;
+    transition-delay: 0s;
+  }
+
+  &.meetings-calendar__header-container--stuck {
+    border-bottom-color: $color-black-20;
+  }
+
+  @include breakpoint($breakpoint-m) {
+    top: var(--meetings-calendar-toolbar-offset);
+    transition: none;
+  }
+
+  @include breakpoint($breakpoint-l) {
+    background-color: transparent;
+    border-bottom: 0;
+    padding: 0;
+    position: static;
   }
 }
 
@@ -143,8 +217,10 @@
   }
 
   .meetings-calendar__day__header {
+    background-color: $color-gold-light;
     border-color: $color-gold;
-    color: $color-gold;
+    color: $color-black-90;
+    padding: $spacing-quarter $spacing-half;
   }
 }
 

@@ -1,13 +1,16 @@
 import * as Sentry from '@sentry/react';
 import { LoadingSpinner } from 'hds-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import useSWR, { preload } from 'swr';
 import { formatHTMLDate } from '@/react/common/helpers/dateUtils';
 import ResultsError from '@/react/common/ResultsError';
 import { CalendarGrid } from '../components/CalendarGrid';
 import { CalendarHeader } from '../components/CalendarHeader';
+import { NextMeetingLink } from '../components/NextMeetingLink';
 import { getCalendarDates } from '../helpers/calendarDays';
-import { addCalendarMonths, formatMonth, getChunkStart, MONTHS_PER_CHUNK } from '../helpers/date';
+import { addCalendarMonths, formatMonth, getChunkStart, MONTHS_PER_CHUNK, parseLocalDate } from '../helpers/date';
+import { findNextMeeting } from '../helpers/nextMeeting';
+import { useIsStuck } from '../helpers/useIsStuck';
 import type { CalendarDay, MeetingsByDate } from '../types/Meeting';
 
 // Each request returns meetings for MONTHS_PER_CHUNK months starting from chunkStart.
@@ -32,8 +35,17 @@ const todayDate = formatHTMLDate(today);
 const initialMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 const originStartMonth = addCalendarMonths(initialMonth, -12);
 
+// The next upcoming meeting is searched from the chunk containing today and,
+// if it has no upcoming meetings left, from the following chunk.
+const currentChunkUrl = getMeetingsUrl(getChunkStart(initialMonth));
+const followingChunkUrl = getMeetingsUrl(addCalendarMonths(getChunkStart(initialMonth), MONTHS_PER_CHUNK));
+
 export const MeetingCalendarContainer = () => {
   const [selectedMonth, setSelectedMonth] = useState(initialMonth);
+  const [focusNextMeeting, setFocusNextMeeting] = useState(false);
+  const calendarRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const isHeaderStuck = useIsStuck(headerRef);
 
   const chunkStart = getChunkStart(selectedMonth);
   const { data: meetings, error } = useSWR(getMeetingsUrl(chunkStart), fetchMeetings);
@@ -67,6 +79,50 @@ export const MeetingCalendarContainer = () => {
     }));
   }, [meetings, selectedMonth]);
 
+  // SWR deduplicates these with the selected chunk request when the urls match.
+  const { data: currentChunkMeetings } = useSWR(currentChunkUrl, fetchMeetings);
+  const nextInCurrentChunk = useMemo(
+    () => (currentChunkMeetings ? findNextMeeting(currentChunkMeetings, todayDate, new Date()) : null),
+    [currentChunkMeetings],
+  );
+  const { data: followingChunkMeetings } = useSWR(
+    currentChunkMeetings && !nextInCurrentChunk ? followingChunkUrl : null,
+    fetchMeetings,
+  );
+  const nextMeeting = useMemo(
+    () =>
+      nextInCurrentChunk ??
+      (followingChunkMeetings ? findNextMeeting(followingChunkMeetings, todayDate, new Date()) : null),
+    [nextInCurrentChunk, followingChunkMeetings],
+  );
+
+  // Move focus to the next meeting once its month has been rendered.
+  useEffect(() => {
+    if (!focusNextMeeting || !nextMeeting) {
+      return;
+    }
+    const target = document.getElementById(nextMeeting.elementId);
+    if (!target && !isReady) {
+      // The chunk of the selected month is still loading, wait for it.
+      return;
+    }
+    if (target) {
+      target.focus();
+      target.scrollIntoView({ block: 'center' });
+    }
+    setFocusNextMeeting(false);
+  }, [focusNextMeeting, nextMeeting, isReady]);
+
+  const handleNextMeeting = () => {
+    if (!nextMeeting) {
+      return;
+    }
+    const meetingDate = parseLocalDate(nextMeeting.date);
+    const meetingMonth = new Date(meetingDate.getFullYear(), meetingDate.getMonth(), 1);
+    setSelectedMonth((current) => (current.getTime() === meetingMonth.getTime() ? current : meetingMonth));
+    setFocusNextMeeting(true);
+  };
+
   const handlePrevious = () => {
     setSelectedMonth((current) => {
       const previous = addCalendarMonths(current, -1);
@@ -79,18 +135,27 @@ export const MeetingCalendarContainer = () => {
   };
 
   return (
-    <div className='container'>
+    <div ref={calendarRef}>
       {error && <ResultsError error={error} />}
       {!isReady && !error && <LoadingSpinner loadingText='' loadingFinishedText='' className='hds-loading-spinner' />}
       {isReady && (
         <>
-          <CalendarHeader
-            selectedMonth={selectedMonth}
-            isPreviousDisabled={isPreviousDisabled}
-            onPrevious={handlePrevious}
-            onNext={handleNext}
-          />
-          <CalendarGrid days={days} todayDate={todayDate} />
+          <div
+            ref={headerRef}
+            className={`meetings-calendar__header-container${isHeaderStuck ? ' meetings-calendar__header-container--stuck' : ''}`}
+          >
+            <CalendarHeader
+              selectedMonth={selectedMonth}
+              isPreviousDisabled={isPreviousDisabled}
+              onPrevious={handlePrevious}
+              onNext={handleNext}
+              scrollAnchorRef={calendarRef}
+            />
+            {nextMeeting && <NextMeetingLink targetId={nextMeeting.elementId} onClick={handleNextMeeting} />}
+          </div>
+          <div className='container'>
+            <CalendarGrid days={days} todayDate={todayDate} nextMeeting={nextMeeting} />
+          </div>
         </>
       )}
     </div>
