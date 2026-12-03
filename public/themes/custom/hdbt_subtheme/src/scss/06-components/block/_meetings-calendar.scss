@@ -1,20 +1,8 @@
-.meetings-calendar {
-  margin-top: $spacing-triple;
-
-  @include breakpoint($breakpoint-l) {
-    margin-top: $spacing-quadruple;
-  }
-}
-
 .meetings-calendar__header {
   align-items: center;
   display: flex;
   justify-content: center;
-  margin-bottom: $spacing-double;
-
-  @include breakpoint($breakpoint-l) {
-    margin-bottom: $spacing-triple;
-  }
+  margin-bottom: $spacing;
 
   h2 {
     @include font('special.card_title');
@@ -64,12 +52,7 @@
 }
 
 .meetings-calendar__next-meeting {
-  margin-top: -$spacing;
   text-align: center;
-
-  @include breakpoint($breakpoint-l) {
-    margin-top: -$spacing-double;
-  }
 }
 
 .meetings-calendar__day {
@@ -140,6 +123,7 @@ $-language-block-height: 52px;
   @include breakpoint($breakpoint-l) {
     background-color: transparent;
     border-bottom: 0;
+    margin-bottom: $spacing-triple;
     padding: 0;
     position: static;
   }
