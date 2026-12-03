@@ -7,8 +7,6 @@ interface NextMeetingLinkProps {
 
 export const NextMeetingLink = ({ targetId, onClick }: NextMeetingLinkProps) => {
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    // The target may be in another month, so the container switches the month
-    // and moves focus once the meeting has been rendered.
     event.preventDefault();
     onClick();
   };

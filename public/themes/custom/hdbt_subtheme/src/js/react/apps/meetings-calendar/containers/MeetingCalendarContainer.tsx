@@ -61,7 +61,6 @@ export const MeetingCalendarContainer = () => {
       preload(getMeetingsUrl(addCalendarMonths(chunk, MONTHS_PER_CHUNK)), fetchMeetings);
     }
 
-    // Last month of the previous chunk must be reachable.
     if (monthInChunk === 0 && addCalendarMonths(chunk, -1) >= originStartMonth) {
       preload(getMeetingsUrl(addCalendarMonths(chunk, -MONTHS_PER_CHUNK)), fetchMeetings);
     }
@@ -103,7 +102,6 @@ export const MeetingCalendarContainer = () => {
     }
     const target = document.getElementById(nextMeeting.elementId);
     if (!target && !isReady) {
-      // The chunk of the selected month is still loading, wait for it.
       return;
     }
     if (target) {

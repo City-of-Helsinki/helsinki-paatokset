@@ -1,9 +1,5 @@
 import { type RefObject, useEffect, useState } from 'react';
 
-// Tells whether a `position: sticky` element is currently stuck to its `top`
-// offset. Reads the computed styles on every check, so a changing offset (the
-// mobile language switcher) and breakpoints where the element is not sticky are
-// handled too.
 export const useIsStuck = (ref: RefObject<HTMLElement | null>): boolean => {
   const [isStuck, setIsStuck] = useState(false);
 
