@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Drupal\paatokset_ahjo_api\Hook;
 
 use Drupal\Core\Cache\CacheableMetadata;
-use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Language\LanguageManagerInterface;
 use Drupal\Core\Render\Element;
@@ -13,9 +12,7 @@ use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\paatokset_ahjo_api\Entity\AhjoCase;
 use Drupal\paatokset_ahjo_api\Entity\CaseBundle;
 use Drupal\paatokset_ahjo_api\Entity\Decision;
-use Drupal\paatokset_ahjo_api\Entity\PolicymakerId;
 use Drupal\paatokset_ahjo_api\Service\CaseService;
-use Drupal\paatokset_ahjo_api\Service\PolicymakerService;
 
 /**
  * Theme hooks.
@@ -26,9 +23,7 @@ class ThemeHooks {
 
   public function __construct(
     private readonly LanguageManagerInterface $languageManager,
-    private readonly ConfigFactoryInterface $configFactory,
     private readonly CaseService $caseService,
-    private readonly PolicymakerService $policymakerService,
   ) {
   }
 
@@ -93,9 +88,13 @@ class ThemeHooks {
           'committees_and_boards' => [],
         ],
       ],
-      'block__decision_tree' => [
-        'base hook' => 'entity',
-        'template' => 'block/block--decision-tree',
+      'decision_tree' => [
+        'variables' => [
+          'decision_process' => [],
+          'decisionmaker_process' => [],
+          'info_1' => NULL,
+          'info_2' => NULL,
+        ],
       ],
       'policymaker_calendar' => [
         'variables' => [
@@ -168,66 +167,6 @@ class ThemeHooks {
     foreach (Element::children($variables['elements']) as $key) {
       $variables['content'][$key] = $variables['elements'][$key];
     }
-  }
-
-  /**
-   * Preprocess decision tree block.
-   *
-   * @phpstan-param array<string, mixed> $variables
-   */
-  #[Hook('preprocess_block__decision_tree')]
-  public function preprocessDecisionTree(array &$variables): void {
-    $defaults_config = $this->configFactory->get('paatokset_ahjo_api.default_texts');
-    $committees_url = $defaults_config->get('committees_boards_url') ?: '/fi/paattajat';
-    $office_holders_url = $defaults_config->get('office_holders_url') ?: '/fi/paattajat';
-
-    // Helpful $content variable for templates.
-    foreach (Element::children($variables['elements']) as $key) {
-      $variables['content'][$key] = $variables['elements'][$key];
-    }
-    if (isset($variables['elements']['#block__decision_tree'])) {
-      $variables['entity'] = $variables['elements']['#block__decision_tree'];
-    }
-
-    $municipality_url = $this->policymakerService->getPolicymaker(PolicymakerId::CityBoard->value)?->toUrl()->toString();
-    $council_url = $this->policymakerService->getPolicymaker(PolicymakerId::CityCouncil->value)?->toUrl()->toString();
-
-    $variables['decision_process'] = [
-      '0' => [
-        'title' => $this->t('Initiation'),
-      ],
-      '1' => [
-        'title' => $this->t('Committees and Boards'),
-        'link' => $committees_url,
-      ],
-      '2' => [
-        'title' => $this->t('City board'),
-        'link' => $municipality_url,
-      ],
-      '3' => [
-        'title' => $this->t('City council'),
-        'link' => $council_url,
-      ],
-      '4' => [
-        'title' => $this->t('Implementation'),
-      ],
-    ];
-
-    $variables['decisionmaker_process'] = [
-      '0' => [
-        'title' => $this->t('Initiation'),
-      ],
-      '1' => [
-        'title' => $this->t('Public official decision'),
-        'link' => $office_holders_url,
-      ],
-      '2' => [
-        'title' => $this->t('Implementation'),
-      ],
-    ];
-
-    $variables['info_1'] = $this->t('Standard decision-making process');
-    $variables['info_2'] = $this->t('Standard process for public official decisions');
   }
 
   /**
