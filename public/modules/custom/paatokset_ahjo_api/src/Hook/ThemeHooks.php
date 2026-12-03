@@ -92,8 +92,6 @@ class ThemeHooks {
         'variables' => [
           'decision_process' => [],
           'decisionmaker_process' => [],
-          'info_1' => NULL,
-          'info_2' => NULL,
         ],
       ],
       'policymaker_calendar' => [

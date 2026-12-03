@@ -71,38 +71,36 @@ final class DecisionTreeBlock extends BlockBase implements ContainerFactoryPlugi
       '#theme' => 'decision_tree',
       '#decision_process' => [
         [
-          'title' => $this->t('Initiation'),
+          'title' => $this->t('Initiation', options: ['context' => 'Decision tree']),
         ],
         [
-          'title' => $this->t('Committees and Boards'),
+          'title' => $this->t('Committees and Boards', options: ['context' => 'Decision tree']),
           'link' => $config->get('committees_boards_url') ?: '/fi/paattajat',
         ],
         [
-          'title' => $this->t('City board'),
+          'title' => $this->t('City board', options: ['context' => 'Decision tree']),
           'link' => ($policymakers[PolicymakerId::CityBoard->value] ?? NULL)?->toUrl()->toString(),
         ],
         [
-          'title' => $this->t('City council'),
+          'title' => $this->t('City council', options: ['context' => 'Decision tree']),
           'link' => ($policymakers[PolicymakerId::CityCouncil->value] ?? NULL)?->toUrl()->toString(),
         ],
         [
-          'title' => $this->t('Implementation'),
+          'title' => $this->t('Implementation', options: ['context' => 'Decision tree']),
         ],
       ],
       '#decisionmaker_process' => [
         [
-          'title' => $this->t('Initiation'),
+          'title' => $this->t('Initiation', options: ['context' => 'Decision tree']),
         ],
         [
-          'title' => $this->t('Public official decision'),
+          'title' => $this->t('Public official decision', options: ['context' => 'Decision tree']),
           'link' => $config->get('office_holders_url') ?: '/fi/paattajat',
         ],
         [
-          'title' => $this->t('Implementation'),
+          'title' => $this->t('Implementation', options: ['context' => 'Decision tree']),
         ],
       ],
-      '#info_1' => $this->t('Standard decision-making process'),
-      '#info_2' => $this->t('Standard process for public official decisions'),
       '#attributes' => [
         'class' => ['decision-tree'],
       ],
