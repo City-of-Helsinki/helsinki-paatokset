@@ -7,13 +7,13 @@ namespace Drupal\Tests\paatokset_ahjo_api\Kernel\Service;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Language\LanguageManagerInterface;
+use Drupal\Core\Menu\MenuLinkManagerInterface;
 use Drupal\Core\Url;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\language\Entity\ConfigurableLanguage;
 use Drupal\node\Entity\Node;
 use Drupal\paatokset_ahjo_api\Service\CaseService;
-use Drupal\paatokset_ahjo_api\Service\MeetingService;
 use Drupal\paatokset_ahjo_api\Service\PolicymakerService;
 use Drupal\path_alias\AliasManagerInterface;
 use Drupal\path_alias\Entity\PathAlias;
@@ -234,8 +234,8 @@ class PolicymakerServiceTest extends KernelTestBase {
       $route_match,
       $this->container->get(AliasManagerInterface::class),
       $this->container->get(AliasCleanerInterface::class),
-      $this->container->get(MeetingService::class),
       $this->container->get(CaseService::class),
+      $this->container->get(MenuLinkManagerInterface::class),
     );
 
     // Test setting policymaker by path.
@@ -357,8 +357,8 @@ class PolicymakerServiceTest extends KernelTestBase {
       $route_match,
       $this->container->get(AliasManagerInterface::class),
       $this->container->get(AliasCleanerInterface::class),
-      $this->container->get(MeetingService::class),
       $this->container->get(CaseService::class),
+      $this->container->get(MenuLinkManagerInterface::class),
     );
 
     // Test setting policymaker by path with subpages.
@@ -461,6 +461,24 @@ class PolicymakerServiceTest extends KernelTestBase {
         'label' => 'Meeting Minutes Published',
       ]);
       $minutes_field->save();
+    }
+
+    $dm_id_field_storage = FieldStorageConfig::load('node.field_meeting_dm_id');
+    if (!$dm_id_field_storage) {
+      $dm_id_field_storage = FieldStorageConfig::create([
+        'field_name' => 'field_meeting_dm_id',
+        'entity_type' => 'node',
+        'type' => 'string',
+      ]);
+      $dm_id_field_storage->save();
+    }
+
+    if (!FieldConfig::load('node.meeting.field_meeting_dm_id')) {
+      FieldConfig::create([
+        'field_storage' => $dm_id_field_storage,
+        'bundle' => 'meeting',
+        'label' => 'Policymaker ID',
+      ])->save();
     }
 
     // Create a test meeting node with decision announcement.

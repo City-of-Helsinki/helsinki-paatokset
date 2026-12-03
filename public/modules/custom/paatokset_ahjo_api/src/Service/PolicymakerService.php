@@ -9,12 +9,14 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Language\LanguageManagerInterface;
+use Drupal\Core\Menu\MenuLinkManagerInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\Url;
 use Drupal\node\NodeInterface;
 use Drupal\paatokset_ahjo_api\Entity\Meeting;
 use Drupal\paatokset_ahjo_api\Entity\Policymaker;
+use Drupal\paragraphs\ParagraphInterface;
 use Drupal\path_alias\AliasManagerInterface;
 use Drupal\pathauto\AliasCleanerInterface;
 
@@ -46,16 +48,6 @@ class PolicymakerService {
   ];
 
   /**
-   * City council id in Ahjo.
-   */
-  public const string CITY_COUNCIL_DM_ID = '02900';
-
-  /**
-   * City board id in Ahjo.
-   */
-  public const string CITY_BOARD_DM_ID = '00400';
-
-  /**
    * Policymaker node.
    */
   private ?Policymaker $policymaker = NULL;
@@ -72,8 +64,8 @@ class PolicymakerService {
     private readonly RouteMatchInterface $routeMatch,
     private readonly AliasManagerInterface $pathAliasManager,
     private readonly AliasCleanerInterface $pathAliasCleaner,
-    private readonly MeetingService $meetingService,
     private readonly CaseService $caseService,
+    private readonly MenuLinkManagerInterface $menuLinkManager,
   ) {
   }
 
@@ -191,6 +183,73 @@ class PolicymakerService {
     if ($node->hasField('field_policymaker_id') && !$node->get('field_policymaker_id')->isEmpty()) {
       $this->policymakerId = $node->get('field_policymaker_id')->value;
     }
+  }
+
+  /**
+   * Set policymaker for the current page.
+   *
+   * The current page belongs to a policymaker if it is under the policymaker
+   * path, or if it is linked from the policymaker navigation as a custom link.
+   *
+   * @return bool
+   *   TRUE if setting pm was successful.
+   */
+  public function setPolicymakerForCurrentPage(): bool {
+    if ($this->setPolicyMakerByPath()) {
+      return TRUE;
+    }
+
+    $node = $this->routeMatch->getParameter('node');
+    return $node instanceof NodeInterface && $this->setPolicymakerByCustomLink($node);
+  }
+
+  /**
+   * Set policymaker from a custom navigation link pointing to the node.
+   *
+   * Policymakers can add links to any content to their navigation with
+   * custom_content_links paragraphs. Nodes that are in a menu are skipped.
+   *
+   * @param \Drupal\node\NodeInterface $node
+   *   The linked node.
+   *
+   * @return bool
+   *   TRUE if setting pm was successful.
+   */
+  private function setPolicymakerByCustomLink(NodeInterface $node): bool {
+    // Don't act if this node is in a menu already.
+    if ($this->menuLinkManager->loadLinksByRoute('entity.node.canonical', ['node' => $node->id()])) {
+      return FALSE;
+    }
+
+    $storage = $this->entityTypeManager->getStorage('paragraph');
+
+    // Query for a custom link that has this node as its target.
+    $pids = $storage
+      ->getQuery()
+      ->accessCheck(TRUE)
+      ->condition('type', 'custom_content_links')
+      ->condition('field_referenced_content.target_id', $node->id())
+      ->latestRevision()
+      ->execute();
+
+    // Always pick the first one if multiple are found.
+    $paragraph = $pids ? $storage->load(reset($pids)) : NULL;
+    if (!$paragraph instanceof ParagraphInterface) {
+      return FALSE;
+    }
+
+    // Check that the parent node is a policymaker node with an ID.
+    $parent = $paragraph->getParentEntity();
+    if (
+      !$parent instanceof Policymaker ||
+      !$parent->hasField('field_policymaker_id') ||
+      $parent->get('field_policymaker_id')->isEmpty()
+    ) {
+      return FALSE;
+    }
+
+    $this->setPolicyMakerNode($parent);
+    return TRUE;
   }
 
   /**
@@ -905,8 +964,8 @@ class PolicymakerService {
 
     // Meeting metadata.
     $metadata = [];
-    if (!$meeting->get('field_meeting_date')->isEmpty()) {
-      $metadata['date'] = date('d.m.Y - H:i', $meeting->get('field_meeting_date')->date->getTimeStamp());
+    if ($meetingTimestamp = $meeting->getMeetingTimestamp()) {
+      $metadata['date'] = date('d.m.Y - H:i', $meetingTimestamp);
     }
     if (!$meeting->get('field_meeting_location')->isEmpty()) {
       $metadata['location'] = $meeting->get('field_meeting_location')->value;

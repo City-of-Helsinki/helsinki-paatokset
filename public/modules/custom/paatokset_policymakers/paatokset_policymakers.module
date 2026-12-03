@@ -11,12 +11,11 @@ use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\FieldableEntityInterface;
 use Drupal\Core\Render\Element;
 use Drupal\node\NodeInterface;
+use Drupal\paatokset_ahjo_api\Entity\Meeting;
 use Drupal\paatokset_ahjo_api\Entity\Policymaker;
-use Drupal\paatokset_ahjo_api\Service\MeetingService;
+use Drupal\paatokset_ahjo_api\Entity\PolicymakerId;
 use Drupal\paatokset_ahjo_api\Service\OrganizationPathBuilder;
 use Drupal\paatokset_ahjo_api\Service\PolicymakerService;
-use Drupal\paragraphs\Entity\Paragraph;
-use Drupal\paragraphs\ParagraphInterface;
 
 /**
  * Implements hook_ENTITY_TYPE_update().
@@ -43,10 +42,6 @@ function paatokset_policymakers_theme($existing, $type, $theme, $path): array {
       'path' => $path . '/templates/content',
       'base hook' => 'node',
     ],
-    'block__policymaker_calendar' => [
-      'base hook' => 'entity',
-      'template' => 'block/block--policymaker-calendar',
-    ],
     'policymaker_minutes' => [
       'render element' => 'elements',
       'template' => 'content/minutes',
@@ -63,56 +58,10 @@ function paatokset_policymakers_theme($existing, $type, $theme, $path): array {
 }
 
 /**
- * Prepares variables for paatokset_ahjo templates.
- *
- * Default template: paatokset-meeting.html.twig.
- *
- * @param array $variables
- *   An associative array containing:
- *   - elements: An array of elements to display in view mode.
- */
-function paatokset_policymakers_preprocess_block__policymaker_calendar(array &$variables) {
-  $meetingService = \Drupal::service(MeetingService::class);
-  $policymakerService = \Drupal::service(PolicymakerService::class);
-  $policymakerService->setPolicyMakerByPath();
-  $node = $policymakerService->getPolicyMaker();
-
-  $params = [
-    'policymaker' => $node->get('field_policymaker_id')->value,
-    'from' => date("Y-m-d"),
-  ];
-
-  // Helpful $content variable for templates.
-  foreach (Element::children($variables['elements']) as $key) {
-    $variables['content'][$key] = $variables['elements'][$key];
-  }
-  if (isset($variables['elements']['#block__policymaker_calendar'])) {
-    $variables['entity'] = $variables['elements']['#block__policymaker_calendar'];
-  }
-
-  $variables['date'] = t('Date');
-  $variables['time'] = t('Time');
-  $variables['additional_info'] = t('Additional information');
-  $variables['open_motions'] = t('Open agenda');
-  $variables['open_decisions'] = t('Open decision announcement');
-  $variables['open_minutes'] = t('Open minutes');
-  $variables['meetings'] = $meetingService->elasticQuery($params);
-
-  if ($node->hasField('field_meetings_description') && !$node->get('field_meetings_description')->isEmpty()) {
-    $variables['meetings_description'] = _paatokset_ahjo_api_render_default_text(['value' => $node->get('field_meetings_description')->value]);
-  }
-  else {
-    $variables['meetings_description'] = _paatokset_ahjo_api_render_default_text(\Drupal::config('paatokset_ahjo_api.default_texts')->get('meetings_description'));
-  }
-}
-
-/**
  * Implements preprocess_node hook.
  */
 function paatokset_policymakers_preprocess_node__policymaker(&$variables) {
   $policymakerService = \Drupal::service(PolicymakerService::class);
-  $meetingService = \Drupal::service(MeetingService::class);
-  $councilId = \Drupal::config('paatokset_helsinki_kanava.settings')->get('city_council_id');
 
   $policymaker = $variables['node'];
 
@@ -164,13 +113,16 @@ function paatokset_policymakers_preprocess_node__policymaker(&$variables) {
       $no_content = FALSE;
     }
 
-    $params = [
-      'policymaker' => $policymaker->get('field_policymaker_id')->value,
-      'from' => date("Y-m-d"),
-    ];
-    $upcomingMeetings = $meetingService->elasticQuery($params);
+    $upcomingMeetings = $storage->getQuery()
+      ->accessCheck()
+      ->condition('status', 1)
+      ->condition('type', 'meeting')
+      ->condition('field_meeting_dm_id', $policymaker->getAhjoId())
+      ->condition('field_meeting_date', date('Y-m-d'), '>=')
+      ->count()
+      ->execute();
 
-    if (!empty($upcomingMeetings)) {
+    if ($upcomingMeetings > 0) {
       $variables['meeting_calendar'] = TRUE;
       $no_content = FALSE;
     }
@@ -198,7 +150,7 @@ function paatokset_policymakers_preprocess_node__policymaker(&$variables) {
     }
   }
 
-  if ($councilId && ($policymaker->get('field_policymaker_id')->value === $councilId)) {
+  if ($policymaker->get('field_policymaker_id')->value === PolicymakerId::CityCouncil->value) {
     $variables['render_announcement_block'] = TRUE;
     $no_content = FALSE;
 
@@ -208,7 +160,7 @@ function paatokset_policymakers_preprocess_node__policymaker(&$variables) {
 
   // Add custom cache tags for meetings or decisions based on org type.
   if ($variables['is_organization']) {
-    $cache_tags[] = 'meeting_pm:' . $policymaker->get('field_policymaker_id')->value;
+    $cache_tags[] = Meeting::getPolicymakerCacheTag($policymaker->get('field_policymaker_id')->value);
   }
   else {
     $cache_tags[] = 'decision_pm:' . $policymaker->get('field_policymaker_id')->value;
@@ -390,30 +342,27 @@ function paatokset_policymakers_preprocess_page(&$variables) {
     $variables['has_sidebar_second'] = TRUE;
   }
 
-  // Add template variables on policymaker pages.
-  if (_paatokset_policymakers_page_is_pm_subpage($variables)) {
+  // Respect the "Hide sidebar navigation" setting of the page.
+  // @see hdbt_admin_tools_handle_sidebar_visibility()
+  $node = $variables['node'] ?? NULL;
+  if (
+    $node instanceof NodeInterface &&
+    $node->hasField('hide_sidebar_navigation') &&
+    $node->get('hide_sidebar_navigation')->value
+  ) {
+    return;
+  }
+
+  // Policymaker pages and pages linked from the policymaker navigation show
+  // the policymaker navigation instead of the main navigation.
+  if (
+    _paatokset_policymakers_page_is_pm_subpage($variables) ||
+    \Drupal::service(PolicymakerService::class)->setPolicymakerForCurrentPage()
+  ) {
     $variables['has_sidebar_first'] = TRUE;
-    $variables['move_before_content'] = TRUE;
     $variables['has_section_nav'] = TRUE;
 
-    // Unset main navigation.
     unset($variables['page']['sidebar_first']['hdbt_subtheme_main_navigation_level_2']);
-  }
-  elseif (_paatokset_policymakers_page_is_pm_custom_link($variables)) {
-    $variables['has_sidebar_first'] = TRUE;
-    $variables['move_before_content'] = TRUE;
-    $variables['has_section_nav'] = TRUE;
-
-    // Force policymaker sidebar and mobile navi to be visible.
-    $variables['policymaker_navigation'] = TRUE;
-
-    // Unset main navigation.
-    unset($variables['page']['sidebar_first']['hdbt_subtheme_main_navigation_level_2']);
-  }
-  // Unset policymaker side navi.
-  else {
-    unset($variables['page']['sidebar_first']['policymakersidenavigation']);
-    unset($variables['page']['before_content']['policymakermobilenavigation']);
   }
 }
 
@@ -477,76 +426,6 @@ function _paatokset_policymakers_page_is_pm_subpage(array $variables): bool {
     $allowed_routes,
     fn (string $allowed) => str_starts_with($route_name, $allowed)
   );
-}
-
-/**
- * Check if node is in a policymaker menu as a custom link.
- *
- * @param array $variables
- *   Node variables.
- *
- * @return bool
- *   Returns TRUE if node is in a pm menu as a custom link.
- */
-function _paatokset_policymakers_page_is_pm_custom_link(array $variables): bool {
-  if (!isset($variables['node'])) {
-    return FALSE;
-  }
-
-  $node = $variables['node'];
-  if (!$node instanceof NodeInterface) {
-    return FALSE;
-  }
-
-  $node_id = $node->id();
-
-  // Don't act if this node is in a menu already.
-  $menu_link_manager = \Drupal::service('plugin.manager.menu.link');
-  $links = $menu_link_manager->loadLinksByRoute('entity.node.canonical', ['node' => $node_id]);
-
-  if (!empty($links)) {
-    return FALSE;
-  }
-
-  // Query for a custom link that has this node as its target.
-  $paragraph_query = \Drupal::entityTypeManager()
-    ->getStorage('paragraph')
-    ->getQuery()
-    ->accessCheck(TRUE)
-    ->condition('type', 'custom_content_links')
-    ->condition('field_referenced_content.target_id', $node_id)
-    ->latestRevision();
-
-  $pids = $paragraph_query->execute();
-  if (empty($pids)) {
-    return FALSE;
-  }
-
-  // Always pick the first one if multiple are found.
-  $paragraph_id = reset($pids);
-  $paragraph = Paragraph::load($paragraph_id);
-
-  if (!$paragraph instanceof ParagraphInterface) {
-    return FALSE;
-  }
-
-  // Check that the parent node is a policymaker node.
-  $parent = $paragraph->getParentEntity();
-  if (!$parent instanceof NodeInterface) {
-    return FALSE;
-  }
-  if ($parent->bundle() !== 'policymaker') {
-    return FALSE;
-  }
-
-  // Check that the ID value exists.
-  if (!$parent->hasField('field_policymaker_id') || $parent->get('field_policymaker_id')->isEmpty()) {
-    return FALSE;
-  }
-
-  $policymakerService = \Drupal::service(PolicymakerService::class);
-  $policymakerService->setPolicyMakerNode($parent);
-  return TRUE;
 }
 
 /**
