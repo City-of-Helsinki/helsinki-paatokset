@@ -4530,16 +4530,16 @@
         },
         {
             "name": "drupal/hdbt",
-            "version": "6.23.6",
+            "version": "6.23.8",
             "source": {
                 "type": "git",
                 "url": "https://github.com/City-of-Helsinki/drupal-hdbt.git",
-                "reference": "6d89ac83c37c12fb7f096346b38f4c6abfba820b"
+                "reference": "2ba3b7ec0525980354644ed989303b3b5bbefd26"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/City-of-Helsinki/drupal-hdbt/zipball/6d89ac83c37c12fb7f096346b38f4c6abfba820b",
-                "reference": "6d89ac83c37c12fb7f096346b38f4c6abfba820b",
+                "url": "https://api.github.com/repos/City-of-Helsinki/drupal-hdbt/zipball/2ba3b7ec0525980354644ed989303b3b5bbefd26",
+                "reference": "2ba3b7ec0525980354644ed989303b3b5bbefd26",
                 "shasum": ""
             },
             "require": {
@@ -4558,11 +4558,11 @@
                 "Drupal"
             ],
             "support": {
-                "source": "https://github.com/City-of-Helsinki/drupal-hdbt/tree/6.23.6",
+                "source": "https://github.com/City-of-Helsinki/drupal-hdbt/tree/6.23.8",
                 "issues": "https://github.com/City-of-Helsinki/drupal-hdbt/issues"
             },
-            "time": "2026-12-02T13:36:03+00:00",
-            "published-time": "2026-12-02T13:36:58+00:00"
+            "time": "2026-12-03T13:20:29+00:00",
+            "published-time": "2026-12-03T13:21:09+00:00"
         },
         {
             "name": "drupal/hdbt_admin",
@@ -4654,16 +4654,16 @@
         },
         {
             "name": "drupal/helfi_api_base",
-            "version": "2.9.4",
+            "version": "2.10.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/City-of-Helsinki/drupal-module-helfi-api-base.git",
-                "reference": "02e74f79978c822d2da89d9985d46f46c7d0dd6a"
+                "reference": "96c725e1c0ff15f22dc6fe137f060015520617df"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/City-of-Helsinki/drupal-module-helfi-api-base/zipball/02e74f79978c822d2da89d9985d46f46c7d0dd6a",
-                "reference": "02e74f79978c822d2da89d9985d46f46c7d0dd6a",
+                "url": "https://api.github.com/repos/City-of-Helsinki/drupal-module-helfi-api-base/zipball/96c725e1c0ff15f22dc6fe137f060015520617df",
+                "reference": "96c725e1c0ff15f22dc6fe137f060015520617df",
                 "shasum": ""
             },
             "require": {
@@ -4707,11 +4707,11 @@
             ],
             "description": "Helfi - API Base",
             "support": {
-                "source": "https://github.com/City-of-Helsinki/drupal-module-helfi-api-base/tree/2.9.4",
+                "source": "https://github.com/City-of-Helsinki/drupal-module-helfi-api-base/tree/2.10.1",
                 "issues": "https://github.com/City-of-Helsinki/drupal-module-helfi-api-base/issues"
             },
-            "time": "2026-11-11T15:32:32+00:00",
-            "published-time": "2026-11-13T09:20:17+00:00"
+            "time": "2026-12-03T17:34:45+00:00",
+            "published-time": "2026-12-03T17:35:13+00:00"
         },
         {
             "name": "drupal/helfi_azure_fs",
@@ -4756,12 +4756,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/City-of-Helsinki/drupal-tools.git",
-                "reference": "d4a513251c83e9b38d10d3bc91451d0d5f43285f"
+                "reference": "422dc7a6deb18b605e0b6e72d50a521edaa26383"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/City-of-Helsinki/drupal-tools/zipball/d4a513251c83e9b38d10d3bc91451d0d5f43285f",
-                "reference": "d4a513251c83e9b38d10d3bc91451d0d5f43285f",
+                "url": "https://api.github.com/repos/City-of-Helsinki/drupal-tools/zipball/422dc7a6deb18b605e0b6e72d50a521edaa26383",
+                "reference": "422dc7a6deb18b605e0b6e72d50a521edaa26383",
                 "shasum": ""
             },
             "require": {
@@ -4830,21 +4830,21 @@
                 "source": "https://github.com/City-of-Helsinki/drupal-tools/tree/main",
                 "issues": "https://github.com/City-of-Helsinki/drupal-tools/issues"
             },
-            "time": "2026-11-26T09:29:33+00:00",
-            "published-time": "2026-11-26T09:29:40+00:00"
+            "time": "2026-12-03T13:22:10+00:00",
+            "published-time": "2026-12-03T13:22:17+00:00"
         },
         {
             "name": "drupal/helfi_platform_config",
-            "version": "5.6.8",
+            "version": "5.6.9",
             "source": {
                 "type": "git",
                 "url": "https://github.com/City-of-Helsinki/drupal-helfi-platform-config.git",
-                "reference": "e5bb8d789de0db908bcb8ff1e8490a165b24b3cf"
+                "reference": "e28c5ba6629a25b6e2b0de35b820d0444ac4bfd6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/City-of-Helsinki/drupal-helfi-platform-config/zipball/e5bb8d789de0db908bcb8ff1e8490a165b24b3cf",
-                "reference": "e5bb8d789de0db908bcb8ff1e8490a165b24b3cf",
+                "url": "https://api.github.com/repos/City-of-Helsinki/drupal-helfi-platform-config/zipball/e28c5ba6629a25b6e2b0de35b820d0444ac4bfd6",
+                "reference": "e28c5ba6629a25b6e2b0de35b820d0444ac4bfd6",
                 "shasum": ""
             },
             "require": {
@@ -4981,11 +4981,11 @@
             ],
             "description": "HELfi platform config",
             "support": {
-                "source": "https://github.com/City-of-Helsinki/drupal-helfi-platform-config/tree/5.6.8",
+                "source": "https://github.com/City-of-Helsinki/drupal-helfi-platform-config/tree/5.6.9",
                 "issues": "https://github.com/City-of-Helsinki/drupal-helfi-platform-config/issues"
             },
-            "time": "2026-12-02T08:43:59+00:00",
-            "published-time": "2026-12-02T08:46:11+00:00"
+            "time": "2026-12-03T13:42:53+00:00",
+            "published-time": "2026-12-03T13:43:53+00:00"
         },
         {
             "name": "drupal/helfi_tpr",
@@ -5719,6 +5719,10 @@
             ],
             "description": "Provides simple key-based authentication on a per-user basis similar to basic_auth but without requiring usernames or passwords.",
             "homepage": "https://www.drupal.org/project/key_auth",
+            "keywords": [
+                "Actively maintained",
+                "Decoupled"
+            ],
             "support": {
                 "source": "https://git.drupalcode.org/project/key_auth",
                 "issues": "https://www.drupal.org/project/issues/key_auth"
@@ -6232,17 +6236,17 @@
         },
         {
             "name": "drupal/openid_connect",
-            "version": "3.0.0-alpha11",
+            "version": "3.0.0-alpha10",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/openid_connect.git",
-                "reference": "3.0.0-alpha11"
+                "reference": "3.0.0-alpha10"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/openid_connect-3.0.0-alpha11.zip",
-                "reference": "3.0.0-alpha11",
-                "shasum": "8d599491e16a3b99dbe9ab8aa962fa0871674709"
+                "url": "https://ftp.drupal.org/files/projects/openid_connect-3.0.0-alpha10.zip",
+                "reference": "3.0.0-alpha10",
+                "shasum": "8e74099b4a50da5fa1cbdbfd2b52884e22ab55d0"
             },
             "require": {
                 "drupal/core": "^10.3 || ^11",
@@ -6258,8 +6262,8 @@
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "3.0.0-alpha11",
-                    "datestamp": "1796235230",
+                    "version": "3.0.0-alpha10",
+                    "datestamp": "1795551502",
                     "security-coverage": {
                         "status": "not-covered",
                         "message": "Alpha releases are not covered by Drupal security advisories."
@@ -6310,7 +6314,7 @@
                 "source": "https://git.drupalcode.org/project/openid_connect",
                 "issues": "https://www.drupal.org/project/issues/openid_connect"
             },
-            "published-time": "2026-12-02T18:13:29+00:00"
+            "published-time": "2026-11-24T20:18:01+00:00"
         },
         {
             "name": "drupal/paragraphs",
@@ -20176,16 +20180,16 @@
         },
         {
             "name": "phpstan/phpdoc-parser",
-            "version": "2.6.0",
+            "version": "2.6.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phpstan/phpdoc-parser.git",
-                "reference": "516c0ce982f41343e4bb18dd6aa503a2d1fa72d0"
+                "reference": "1bc0488cf416c438c4b2194bebf57840f16c1eb6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpstan/phpdoc-parser/zipball/516c0ce982f41343e4bb18dd6aa503a2d1fa72d0",
-                "reference": "516c0ce982f41343e4bb18dd6aa503a2d1fa72d0",
+                "url": "https://api.github.com/repos/phpstan/phpdoc-parser/zipball/1bc0488cf416c438c4b2194bebf57840f16c1eb6",
+                "reference": "1bc0488cf416c438c4b2194bebf57840f16c1eb6",
                 "shasum": ""
             },
             "require": {
@@ -20217,10 +20221,10 @@
             "description": "PHPDoc parser with support for nullable, intersection and generic types",
             "support": {
                 "issues": "https://github.com/phpstan/phpdoc-parser/issues",
-                "source": "https://github.com/phpstan/phpdoc-parser/tree/2.6.0"
+                "source": "https://github.com/phpstan/phpdoc-parser/tree/2.6.1"
             },
-            "time": "2026-12-01T16:31:50+00:00",
-            "published-time": "2026-12-01T16:33:19+00:00"
+            "time": "2026-12-03T16:54:54+00:00",
+            "published-time": "2026-12-03T17:01:37+00:00"
         },
         {
             "name": "phpstan/phpstan",
