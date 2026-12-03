@@ -10,9 +10,14 @@
     order: 2;
     text-align: center;
     text-transform: capitalize;
+    width: 200px; // Fixed with to stop buttons moving when changing month
 
     @include breakpoint($breakpoint-s) {
       margin: 0 $spacing-double;
+    }
+
+    @include breakpoint($breakpoint-l) {
+      width: 270px; // Fixed with to stop buttons moving when changing month
     }
   }
 
@@ -25,6 +30,7 @@
   .meetings-calendar__month-button {
     background: none;
     border: 0;
+    cursor: pointer;
     height: 44px; // Minimum height for AAA level
     padding: 0;
     width: 44px; // Minimum width for AAA level
