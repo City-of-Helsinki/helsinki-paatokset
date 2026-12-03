@@ -350,3 +350,52 @@ function paatokset_ahjo_api_update_11007(): void {
       ->save(TRUE);
   }
 }
+
+/**
+ * UHF-12961: Remove policymaker label config, labels are now translatable.
+ */
+function paatokset_ahjo_api_update_11008(): void {
+  \Drupal::configFactory()
+    ->getEditable('paatokset_ahjo_api.policymaker_labels')
+    ->delete();
+}
+
+/**
+ * UHF-12961: Point decision tree links to the new decision-maker pages.
+ *
+ * The default texts are excluded from config import, so the new URLs
+ * have to be set with an update hook.
+ */
+function paatokset_ahjo_api_update_11009(): void {
+  $configName = 'paatokset_ahjo_api.default_texts';
+  $urls = [
+    'en' => [
+      'committees_boards_url' => '/en/decisionmakers/committees-and-boards',
+      'office_holders_url' => '/en/decisionmakers/local-government-officials',
+    ],
+    'fi' => [
+      'committees_boards_url' => '/fi/paattajat/lautakunnat-ja-johtokunnat',
+      'office_holders_url' => '/fi/paattajat/viranhaltijat',
+    ],
+    'sv' => [
+      'committees_boards_url' => '/sv/beslutsfattare/namnder-och-direktioner',
+      'office_holders_url' => '/sv/beslutsfattare/tjansteinnehavare',
+    ],
+  ];
+
+  $config = \Drupal::configFactory()->getEditable($configName);
+  foreach ($urls['en'] as $key => $url) {
+    $config->set($key, $url);
+  }
+  $config->save();
+
+  /** @var \Drupal\language\Config\LanguageConfigFactoryOverrideInterface $overrides */
+  $overrides = \Drupal::service('language.config_factory_override');
+  foreach (['fi', 'sv'] as $langcode) {
+    $override = $overrides->getOverride($langcode, $configName);
+    foreach ($urls[$langcode] as $key => $url) {
+      $override->set($key, $url);
+    }
+    $override->save();
+  }
+}
