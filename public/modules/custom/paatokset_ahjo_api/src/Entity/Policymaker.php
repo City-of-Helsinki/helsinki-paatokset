@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\paatokset_ahjo_api\Entity;
 
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 use Drupal\helfi_api_base\Ahjo\OrganizationType;
 use Drupal\node\Entity\Node;
@@ -92,6 +93,31 @@ class Policymaker extends Node implements AhjoEntityInterface {
     }
 
     return NULL;
+  }
+
+  /**
+   * Get organization type label. Shouldn't be used for type checks.
+   *
+   * @return string|null
+   *   Overridden or default type, NULL if the policymaker has no type.
+   */
+  public function getOrganizationTypeLabel(): ?string {
+    // First check if label has been manually overriden.
+    if (!$this->get('field_custom_organization_type')->isEmpty()) {
+      return $this->get('field_custom_organization_type')->value;
+    }
+
+    // Check if node is a city council division.
+    if ($this->get('field_city_council_division')->value) {
+      return (string) new TranslatableMarkup('City board divisions', [], ['context' => 'Policymaker type']);
+    }
+
+    if ($label = $this->getOrganizationType()?->getPluralLabel()) {
+      return (string) $label;
+    }
+
+    // Fall back to the organization type from Ahjo.
+    return $this->get('field_organization_type')->value;
   }
 
   /**

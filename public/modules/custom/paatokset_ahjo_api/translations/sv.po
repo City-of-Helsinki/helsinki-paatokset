@@ -157,3 +157,7 @@ msgstr "Normal process för tjänsteinnehavarbeslut"
 
 msgid "Loading meetings"
 msgstr "Laddar möten"
+
+msgctxt "Policymaker type"
+msgid "City board divisions"
+msgstr "Stadsstyrelsens sektioner"

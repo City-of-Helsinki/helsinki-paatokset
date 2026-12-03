@@ -177,3 +177,7 @@ msgstr "Viranhaltijapäätösten tavanomainen prosessi"
 
 msgid "Loading meetings"
 msgstr "Ladataan kokouksia"
+
+msgctxt "Policymaker type"
+msgid "City board divisions"
+msgstr "Kaupunginhallituksen jaostot"

@@ -350,3 +350,12 @@ function paatokset_ahjo_api_update_11007(): void {
       ->save(TRUE);
   }
 }
+
+/**
+ * UHF-12961: Remove policymaker label config, labels are now translatable.
+ */
+function paatokset_ahjo_api_update_11008(): void {
+  \Drupal::configFactory()
+    ->getEditable('paatokset_ahjo_api.policymaker_labels')
+    ->delete();
+}

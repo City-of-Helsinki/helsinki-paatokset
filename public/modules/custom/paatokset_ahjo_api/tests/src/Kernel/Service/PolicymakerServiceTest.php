@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\paatokset_ahjo_api\Kernel\Service;
 
-use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Language\LanguageManagerInterface;
 use Drupal\Core\Url;
@@ -229,7 +228,6 @@ class PolicymakerServiceTest extends KernelTestBase {
     $policymaker_service = new PolicymakerService(
       $this->container->get(LanguageManagerInterface::class),
       $this->container->get(EntityTypeManagerInterface::class),
-      $this->container->get(ConfigFactoryInterface::class),
       $route_match,
       $this->container->get(AliasManagerInterface::class),
       $this->container->get(AliasCleanerInterface::class),
@@ -351,7 +349,6 @@ class PolicymakerServiceTest extends KernelTestBase {
     $policymaker_service = new PolicymakerService(
       $this->container->get(LanguageManagerInterface::class),
       $this->container->get(EntityTypeManagerInterface::class),
-      $this->container->get(ConfigFactoryInterface::class),
       $route_match,
       $this->container->get(AliasManagerInterface::class),
       $this->container->get(AliasCleanerInterface::class),

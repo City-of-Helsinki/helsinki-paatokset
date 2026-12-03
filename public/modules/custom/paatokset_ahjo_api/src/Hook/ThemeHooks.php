@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\paatokset_ahjo_api\Hook;
 
-use Drupal\Component\Utility\Html;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Hook\Attribute\Hook;
@@ -60,13 +59,9 @@ class ThemeHooks {
       'decision_content' => [
         'variables' => [
           'selectedDecision' => NULL,
-          'policymaker_is_active' => NULL,
-          'selected_class' => NULL,
+          'policymaker' => NULL,
           'decision_org_name' => NULL,
-          'organization_type_name' => NULL,
           'decision_content' => NULL,
-          'decision_section' => NULL,
-          'vote_results' => NULL,
         ],
       ],
       'case_attachments' => [
@@ -310,11 +305,8 @@ class ThemeHooks {
     $variables['selectedDecision'] = $decision;
 
     $variables['decision_pdf'] = $decision?->getDecisionPdf();
-    $variables['policymaker_is_active'] = $policymaker?->isActive() ?? FALSE;
-    $variables['decision_section'] = $decision?->getFormattedDecisionSection();
     $variables['decision_org_name'] = !$organization_type?->isCouncilOrBoard() ? ($policymaker?->getPolicymakerName() ?? $decision?->getDecisionMakerOrgName()) : NULL;
-    $variables['organization_type_name'] = $this->policymakerService->getPolicymakerTypeFromNode($policymaker) ?? NULL;
-    $variables['selected_class'] = Html::cleanCssIdentifier($policymaker?->getPolicymakerClass() ?? 'color-board');
+    $variables['policymaker'] = $policymaker;
     $variables['attachments'] = $decision?->getAttachments() ?? [];
 
     // Policymakers are loaded beforehand to prevent N+1 queries in templates.
@@ -333,7 +325,6 @@ class ThemeHooks {
     $variables['decision_content'] = $decision?->parseContent() ?? [];
     $variables['all_decisions_link'] = $decision?->getDecisionMeetingLink();
     $variables['other_decisions_link'] = $policymaker?->getDecisionsRoute($langcode);
-    $variables['vote_results'] = $decision?->getVotingResults() ?? [];
   }
 
 }
