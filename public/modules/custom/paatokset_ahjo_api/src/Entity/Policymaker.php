@@ -46,7 +46,7 @@ class Policymaker extends Node implements AhjoEntityInterface {
     return match ($this->getOrganizationType()) {
       OrganizationType::COUNCIL => 'color-council',
       OrganizationType::BOARD => 'color-cabinet',
-      OrganizationType::OFFICE_HOLDER => 'color-office-holder',
+      OrganizationType::PUBLIC_OFFICIAL => 'color-office-holder',
       OrganizationType::TRUSTEE => 'color-trustee',
       default => 'color-board',
     };
