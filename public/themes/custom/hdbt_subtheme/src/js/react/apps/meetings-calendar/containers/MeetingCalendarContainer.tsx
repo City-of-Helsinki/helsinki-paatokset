@@ -1,12 +1,11 @@
 import * as Sentry from '@sentry/react';
 import { LoadingSpinner } from 'hds-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type MouseEvent, useEffect, useMemo, useRef, useState } from 'react';
 import useSWR, { preload } from 'swr';
 import { formatHTMLDate } from '@/react/common/helpers/dateUtils';
 import ResultsError from '@/react/common/ResultsError';
 import { CalendarGrid } from '../components/CalendarGrid';
 import { CalendarHeader } from '../components/CalendarHeader';
-import { NextMeetingLink } from '../components/NextMeetingLink';
 import { getCalendarDates } from '../helpers/calendarDays';
 import { addCalendarMonths, formatMonth, getChunkStart, MONTHS_PER_CHUNK, parseLocalDate } from '../helpers/date';
 import { findNextMeeting } from '../helpers/nextMeeting';
@@ -111,7 +110,10 @@ export const MeetingCalendarContainer = () => {
     setFocusNextMeeting(false);
   }, [focusNextMeeting, nextMeeting, isReady]);
 
-  const handleNextMeeting = () => {
+  // The target may be in another month, so switch the month first and move
+  // focus once the meeting has been rendered.
+  const handleNextMeeting = (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
     if (!nextMeeting) {
       return;
     }
@@ -134,27 +136,33 @@ export const MeetingCalendarContainer = () => {
 
   return (
     <div ref={calendarRef}>
+      {/* The header stays mounted while a chunk is loading, so focus moved to
+          the month heading is not lost when the month changes. */}
+      <div
+        ref={headerRef}
+        className={`meetings-calendar__header-container${isHeaderStuck ? ' meetings-calendar__header-container--stuck' : ''}`}
+      >
+        <CalendarHeader
+          selectedMonth={selectedMonth}
+          isPreviousDisabled={isPreviousDisabled}
+          onPrevious={handlePrevious}
+          onNext={handleNext}
+          scrollAnchorRef={calendarRef}
+        />
+        {nextMeeting && (
+          <div className='meetings-calendar__next-meeting'>
+            <a href={`#${nextMeeting.elementId}`} onClick={handleNextMeeting}>
+              {Drupal.t('Go to the next upcoming meeting', {}, { context: 'Meetings calendar' })}
+            </a>
+          </div>
+        )}
+      </div>
       {error && <ResultsError error={error} />}
       {!isReady && !error && <LoadingSpinner loadingText='' loadingFinishedText='' className='hds-loading-spinner' />}
       {isReady && (
-        <>
-          <div
-            ref={headerRef}
-            className={`meetings-calendar__header-container${isHeaderStuck ? ' meetings-calendar__header-container--stuck' : ''}`}
-          >
-            <CalendarHeader
-              selectedMonth={selectedMonth}
-              isPreviousDisabled={isPreviousDisabled}
-              onPrevious={handlePrevious}
-              onNext={handleNext}
-              scrollAnchorRef={calendarRef}
-            />
-            {nextMeeting && <NextMeetingLink targetId={nextMeeting.elementId} onClick={handleNextMeeting} />}
-          </div>
-          <div className='container'>
-            <CalendarGrid days={days} todayDate={todayDate} nextMeeting={nextMeeting} />
-          </div>
-        </>
+        <div className='container'>
+          <CalendarGrid days={days} todayDate={todayDate} nextMeeting={nextMeeting} />
+        </div>
       )}
     </div>
   );
