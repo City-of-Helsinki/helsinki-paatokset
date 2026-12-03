@@ -101,9 +101,6 @@ final class DecisionTreeBlock extends BlockBase implements ContainerFactoryPlugi
           'title' => $this->t('Implementation', options: ['context' => 'Decision tree']),
         ],
       ],
-      '#attributes' => [
-        'class' => ['decision-tree'],
-      ],
     ];
 
     $cache->applyTo($build);
