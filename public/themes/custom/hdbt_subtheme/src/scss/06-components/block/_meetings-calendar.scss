@@ -91,7 +91,7 @@ $-branding-height-mobile: 65px;
 $-language-block-height: 52px;
 
 .meetings-calendar__header-container {
-  --meetings-calendar-toolbar-offset: 0;
+  --meetings-calendar-toolbar-offset: 0px;
   --meetings-calendar-language-offset: #{$-language-block-height};
   background-color: $color-white;
   border-bottom: 1px solid transparent;
@@ -109,11 +109,11 @@ $-language-block-height: 52px;
   // Logged-in users
   .toolbar-vertical &,
   .toolbar-horizontal & {
-    --meetings-calendar-toolbar-offset: var(--drupal-toolbar-height, 0);
+    --meetings-calendar-toolbar-offset: var(--drupal-toolbar-height, 0px);
   }
 
   body:has(.language-wrapper.scroll-up) & {
-    --meetings-calendar-language-offset: 0;
+    --meetings-calendar-language-offset: 0px;
     transition-delay: 0s;
   }
 
