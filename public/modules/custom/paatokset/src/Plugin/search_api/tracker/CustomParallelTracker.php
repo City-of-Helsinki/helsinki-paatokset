@@ -23,8 +23,11 @@ final class CustomParallelTracker extends Parallel {
   /**
    * {@inheritdoc}
    *
-   * The item_id field values are strings (f.ex. entity:node/123:fi) and
-   * that's why "order by" does not work properly. Value must be cast to int.
+   * The item_id field values are strings (f.ex. entity:node/123:fi), so
+   * ordering by them puts 9 after 10. Order by the length first: a longer ID
+   * has a bigger number, and IDs of the same length are in numeric order as
+   * strings. This works on every database, but assumes one datasource and
+   * language codes of the same length.
    */
   protected function createRemainingItemsStatement($datasource_id = NULL): SelectInterface {
     $select = parent::createRemainingItemsStatement($datasource_id);
@@ -33,11 +36,9 @@ final class CustomParallelTracker extends Parallel {
     $order = &$select->getOrderBy();
     $order = [];
 
-    $select->addExpression("CAST(REGEXP_REPLACE(item_id, :pattern, :replacement) as unsigned)", 'numeric_item_id', [
-      'pattern' => '[^0-9]',
-      'replacement' => '',
-    ]);
-    $select->orderBy('numeric_item_id', 'DESC');
+    $select->addExpression('LENGTH(item_id)', 'item_id_length');
+    $select->orderBy('item_id_length', 'DESC');
+    $select->orderBy('item_id', 'DESC');
 
     return $select;
   }
