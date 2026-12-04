@@ -6,15 +6,11 @@
 
   h2 {
     @include font('special.card_title');
-    margin: 0 $spacing;
+    margin-top: 0;
     order: 2;
     text-align: center;
     text-transform: capitalize;
     width: 200px; // Fixed with to stop buttons moving when changing month
-
-    @include breakpoint($breakpoint-s) {
-      margin: 0 $spacing-double;
-    }
 
     @include breakpoint($breakpoint-l) {
       width: 270px; // Fixed with to stop buttons moving when changing month
