@@ -4,7 +4,7 @@ export const OrganizationTypes = {
   DIVISION: 'Jaosto',
   GOVERNMENT: 'Hallitus',
   OPERATIONAL_BOARD: 'Toimi-/Neuvottelukunta',
-  OFFICIAL: 'Luottamushenkilö',
+  PUBLIC_OFFICIAL: 'Viranhaltija',
   TEAM: 'Tiimi',
-  TRUSTEE: 'Viranhaltija',
+  TRUSTEE: 'Luottamushenkilö',
 };

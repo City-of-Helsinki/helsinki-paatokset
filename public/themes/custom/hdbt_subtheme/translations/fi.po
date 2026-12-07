@@ -264,7 +264,7 @@ msgid "City Council"
 msgstr "Kaupunginvaltuusto"
 
 msgctxt "Decisions search"
-msgid "Officials"
+msgid "Trustees"
 msgstr "Luottamushenkilöpäättäjät"
 
 msgctxt "Decisions search"
@@ -272,7 +272,7 @@ msgid "City Hall"
 msgstr "Kaupunginhallitus"
 
 msgctxt "Decisions search"
-msgid "Trustees"
+msgid "Public officials"
 msgstr "Viranhaltijat"
 
 msgctxt "Announcements and notifications list"

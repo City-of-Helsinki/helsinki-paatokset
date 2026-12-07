@@ -280,7 +280,7 @@ msgid "City Council"
 msgstr "Stadsfullmäktige"
 
 msgctxt "Decisions search"
-msgid "Officials"
+msgid "Trustees"
 msgstr "Förtroendevalda"
 
 msgctxt "Decisions search"
@@ -288,8 +288,9 @@ msgid "City Hall"
 msgstr "Stadsstyrelsen"
 
 msgctxt "Decisions search"
-msgid "Trustees"
+msgid "Public officials"
 msgstr "Tjänsteinnehavare"
+
 msgctxt "Announcements and notifications list"
 msgid "All announcements and notifications"
 msgstr "Alla kungörelser och meddelanden"
