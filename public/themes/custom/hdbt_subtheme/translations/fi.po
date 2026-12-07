@@ -431,3 +431,15 @@ msgstr "Kaupungin yhteystietohaku"
 
 msgid "Process history"
 msgstr "Päätöshistoria"
+
+msgctxt "Meetings calendar"
+msgid "Previous month"
+msgstr "Edellinen kuukausi"
+
+msgctxt "Meetings calendar"
+msgid "Next month"
+msgstr "Seuraava kuukausi"
+
+msgctxt "Meetings calendar"
+msgid "Go to the next upcoming meeting"
+msgstr "Siirry seuraavaan tulevaan kokoukseen"

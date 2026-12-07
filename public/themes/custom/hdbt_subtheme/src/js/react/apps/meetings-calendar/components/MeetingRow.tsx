@@ -5,6 +5,8 @@ import type { Meeting } from '../types/Meeting';
 interface MeetingRowProps {
   meeting: Meeting;
   date: Date;
+  // Set when the row is the target of the "next upcoming meeting" link.
+  focusTargetId?: string;
 }
 
 const getLink = (meeting: Meeting): { href: string; label: string } | null => {
@@ -20,14 +22,14 @@ const getLink = (meeting: Meeting): { href: string; label: string } | null => {
   return null;
 };
 
-export const MeetingRow = ({ meeting, date }: MeetingRowProps) => {
+export const MeetingRow = ({ meeting, date, focusTargetId }: MeetingRowProps) => {
   const link = getLink(meeting);
 
   return (
     <div
       className={`meetings-calendar__meeting${meeting.meetingCancelled ? ' meetings-calendar__meeting--cancelled' : ''}`}
     >
-      <h4 className='meetings-calendar__meeting__title'>
+      <h4 className='meetings-calendar__meeting__title' id={focusTargetId} tabIndex={focusTargetId ? -1 : undefined}>
         {meeting.policymakerName}
         {meeting.meetingMoved && <span> ({Drupal.t('meeting moved', {}, { context: 'Meetings calendar' })})</span>}
         {!meeting.meetingMoved && meeting.meetingCancelled && (
