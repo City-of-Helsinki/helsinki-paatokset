@@ -362,9 +362,6 @@ function paatokset_ahjo_api_update_11008(): void {
 
 /**
  * UHF-12961: Point decision tree links to the new decision-maker pages.
- *
- * The default texts are excluded from config import, so the new URLs
- * have to be set with an update hook.
  */
 function paatokset_ahjo_api_update_11009(): void {
   $configName = 'paatokset_ahjo_api.default_texts';
