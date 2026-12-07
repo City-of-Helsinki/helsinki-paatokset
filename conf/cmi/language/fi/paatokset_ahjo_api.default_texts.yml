@@ -17,5 +17,5 @@ decision_search_description:
   value: '<p>Voit suodattaa hakua ajalla, aiheella ja mm. päättäjän toimialalla. Jos samasta asiasta on useita päätöksiä, näytetään vain hakuasi parhaiten vastaava päätös. Voit siirtyä muihin asian käsittelyihin avaamalla päätöksen.</p>'
 policymakers_search_description:
   value: '<p>Voit hakea päättäjiä toimielimen nimellä tai virkanimikkeellä. Kaupunginvaltuutettuja voit hakea myös henkilön nimellä. Voit lisäksi rajata päättäjiä toimialan mukaan.</p><p>Voit myös selata päättäjiä kaupungin organisaation mukaan. Siirry <a href="/fi/paattajat/selaa-paattajia">Selaa päättäjiä -sivulle</a>.</p>'
-committees_boards_url: '/fi/paattajat#viranhaltijat'
-office_holders_url: '/fi/paattajat#viranhaltijat'
+committees_boards_url: /fi/paattajat/lautakunnat-ja-johtokunnat
+office_holders_url: /fi/paattajat/viranhaltijat

@@ -17,5 +17,5 @@ decision_search_description:
   value: '<p>Du kan filtrera sökningen med tidpunkt, ämne och bland annat beslutsfattarens sektor. Om det finns flera beslut om samma ärende, visas endast det beslut som bäst motsvarar din sökning. Du kan gå till övriga handläggningar som gäller ärendet genom att öppna beslutet.</p>'
 policymakers_search_description:
   value: '<p>Du kan söka beslutsfattare med organets namn eller tjänstebeteckningen. Du kan också söka ledamöter i stadsfullmäktige med personens namn. Du kan dessutom begränsa beslutsfattare enligt sektor.</p><p>Du kan också bläddra bland beslutsfattare enligt stadens organisation. Gå till sidan <a href="/sv/beslutsfattare/bladra-bland-beslutsfattare">Bläddra bland beslutsfattare</a>.</p>'
-committees_boards_url: '/sv/beslutsfattare#tjansteinnehavare:-centralforvaltningen-'
-office_holders_url: '/sv/beslutsfattare#tjansteinnehavare:-centralforvaltningen-'
+committees_boards_url: /sv/beslutsfattare/namnder-och-direktioner
+office_holders_url: /sv/beslutsfattare/tjansteinnehavare
