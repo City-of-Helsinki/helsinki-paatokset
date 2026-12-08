@@ -40,7 +40,6 @@ dependencies:
     - field.field.node.decision.field_outdated_document
     - field.field.node.decision.field_policymaker_id
     - field.field.node.decision.field_record_language_checked
-    - field.field.node.decision.field_status_checked
     - field.field.node.decision.field_top_category_name
     - field.field.node.decision.field_unique_id
     - field.field.node.decision.field_voting_results
@@ -129,7 +128,6 @@ third_party_settings:
         required_fields: false
     group_data_checks:
       children:
-        - field_status_checked
         - field_dates_checked
         - field_record_language_checked
         - field_outdated_document
@@ -433,13 +431,6 @@ content:
   field_record_language_checked:
     type: boolean_checkbox
     weight: 12
-    region: content
-    settings:
-      display_label: true
-    third_party_settings: {  }
-  field_status_checked:
-    type: boolean_checkbox
-    weight: 10
     region: content
     settings:
       display_label: true
