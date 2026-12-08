@@ -1,29 +1,19 @@
-.meetings-calendar {
-  margin-top: $spacing-triple;
-
-  @include breakpoint($breakpoint-l) {
-    margin-top: $spacing-quadruple;
-  }
-}
-
 .meetings-calendar__header {
   align-items: center;
   display: flex;
   justify-content: center;
-  margin-bottom: $spacing-double;
-
-  @include breakpoint($breakpoint-l) {
-    margin-bottom: $spacing-triple;
-  }
+  margin-bottom: $spacing;
 
   h2 {
     @include font('special.card_title');
-    margin: 0 $spacing;
+    margin-top: 0;
+    order: 2;
     text-align: center;
     text-transform: capitalize;
+    width: 200px; // Fixed with to stop buttons moving when changing month
 
-    @include breakpoint($breakpoint-s) {
-      margin: 0 $spacing-double;
+    @include breakpoint($breakpoint-l) {
+      width: 270px; // Fixed with to stop buttons moving when changing month
     }
   }
 
@@ -36,6 +26,7 @@
   .meetings-calendar__month-button {
     background: none;
     border: 0;
+    cursor: pointer;
     height: 44px; // Minimum height for AAA level
     padding: 0;
     width: 44px; // Minimum width for AAA level
@@ -47,9 +38,23 @@
     }
   }
 
+  // DOM order is heading, previous, next. Keep the visual order as
+  // previous, heading, next.
+  .meetings-calendar__month-button--previous {
+    order: 1;
+  }
+
+  .meetings-calendar__month-button--next {
+    order: 3;
+  }
+
   .meetings-calendar__month-button--disabled {
     color: $color-silver-medium-light;
   }
+}
+
+.meetings-calendar__next-meeting {
+  text-align: center;
 }
 
 .meetings-calendar__day {
@@ -74,6 +79,55 @@
       position: absolute;
       right: 0;
     }
+  }
+}
+
+// Mobile header heights from hdbt (06-components/layout/_header.scss).
+$-branding-height-mobile: 65px;
+$-language-block-height: 52px;
+
+.meetings-calendar__header-container {
+  --meetings-calendar-toolbar-offset: 0px;
+  --meetings-calendar-language-offset: #{$-language-block-height};
+  background-color: $color-white;
+  border-bottom: 1px solid transparent;
+  left: 0;
+  padding: $spacing;
+  position: sticky;
+  right: 0;
+  top: calc(var(--meetings-calendar-toolbar-offset) + #{$-branding-height-mobile} + var(--meetings-calendar-language-offset));
+
+  // Same as language switcher transition
+  transition: top 0.3s ease 1s; // stylelint-disable-line plugin/no-low-performance-animation-properties
+  width: 100%;
+  z-index: 100;
+
+  // Logged-in users
+  .toolbar-vertical &,
+  .toolbar-horizontal & {
+    --meetings-calendar-toolbar-offset: var(--drupal-toolbar-height, 0px);
+  }
+
+  body:has(.language-wrapper.scroll-up) & {
+    --meetings-calendar-language-offset: 0px;
+    transition-delay: 0s;
+  }
+
+  &.meetings-calendar__header-container--stuck {
+    border-bottom-color: $color-black-20;
+  }
+
+  @include breakpoint($breakpoint-m) {
+    top: var(--meetings-calendar-toolbar-offset);
+    transition: none;
+  }
+
+  @include breakpoint($breakpoint-l) {
+    background-color: transparent;
+    border-bottom: 0;
+    margin-bottom: $spacing-triple;
+    padding: 0;
+    position: static;
   }
 }
 
@@ -143,8 +197,10 @@
   }
 
   .meetings-calendar__day__header {
+    background-color: $color-gold-light;
     border-color: $color-gold;
-    color: $color-gold;
+    color: $color-black-90;
+    padding: $spacing-quarter $spacing-half;
   }
 }
 

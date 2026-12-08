@@ -913,30 +913,6 @@ parameters:
 			path: public/modules/custom/paatokset_ahjo_api/src/Plugin/Block/PolicymakerDocumentsBlock.php
 
 		-
-			message: '#^Method Drupal\\paatokset_ahjo_api\\Plugin\\Block\\PolicymakerMobileNav\:\:build\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: public/modules/custom/paatokset_ahjo_api/src/Plugin/Block/PolicymakerMobileNav.php
-
-		-
-			message: '#^Method Drupal\\paatokset_ahjo_api\\Plugin\\Block\\PolicymakerMobileNav\:\:isActiveTrail\(\) has parameter \$currentOption with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: public/modules/custom/paatokset_ahjo_api/src/Plugin/Block/PolicymakerMobileNav.php
-
-		-
-			message: '#^Method Drupal\\paatokset_ahjo_api\\Plugin\\Block\\PolicymakerMobileNav\:\:isActiveTrail\(\) has parameter \$option with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: public/modules/custom/paatokset_ahjo_api/src/Plugin/Block/PolicymakerMobileNav.php
-
-		-
-			message: '#^Method Drupal\\paatokset_ahjo_api\\Plugin\\Block\\PolicymakerMobileNav\:\:itemsToOptions\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: public/modules/custom/paatokset_ahjo_api/src/Plugin/Block/PolicymakerMobileNav.php
-
-		-
 			message: '#^Drupal\\Core\\DependencyInjection\\DependencySerializationTrait does not support private properties\.$#'
 			identifier: dependencySerializationTraitProperty.unsupportedPrivateProperty
 			count: 6
@@ -967,12 +943,6 @@ parameters:
 			path: public/modules/custom/paatokset_ahjo_api/src/Plugin/Block/PolicymakerSideNav.php
 
 		-
-			message: '#^Method Drupal\\paatokset_ahjo_api\\Plugin\\Block\\PolicymakerSideNav\:\:getItems\(\) never returns null so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 1
-			path: public/modules/custom/paatokset_ahjo_api/src/Plugin/Block/PolicymakerSideNav.php
-
-		-
 			message: '#^Method Drupal\\paatokset_ahjo_api\\Plugin\\Block\\PolicymakerSideNav\:\:getItems\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -980,12 +950,6 @@ parameters:
 
 		-
 			message: '#^Method Drupal\\paatokset_ahjo_api\\Plugin\\Block\\PolicymakerSideNav\:\:getMenuLinks\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: public/modules/custom/paatokset_ahjo_api/src/Plugin/Block/PolicymakerSideNav.php
-
-		-
-			message: '#^Property Drupal\\paatokset_ahjo_api\\Plugin\\Block\\PolicymakerSideNav\:\:\$items type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: public/modules/custom/paatokset_ahjo_api/src/Plugin/Block/PolicymakerSideNav.php
@@ -1471,7 +1435,7 @@ parameters:
 			path: public/modules/custom/paatokset_ahjo_api/src/Policymakers/Controller/BrowseController.php
 
 		-
-			message: '#^Parameter \#2 \$callback of function array_reduce expects callable\(array, Drupal\\node\\Entity\\Node\)\: array, Closure\(array, Drupal\\paatokset_ahjo_api\\Entity\\Policymaker\)\: non\-empty\-array given\.$#'
+			message: '#^Parameter \#2 \$callback of function array_reduce expects callable\(array\<string, Drupal\\paatokset_ahjo_api\\Entity\\Policymaker\>, Drupal\\node\\Entity\\Node\)\: array\<string, Drupal\\paatokset_ahjo_api\\Entity\\Policymaker\>, Closure\(array, Drupal\\paatokset_ahjo_api\\Entity\\Policymaker\)\: non\-empty\-array\<string, Drupal\\paatokset_ahjo_api\\Entity\\Policymaker\> given\.$#'
 			identifier: argument.type
 			count: 1
 			path: public/modules/custom/paatokset_ahjo_api/src/Policymakers/Controller/BrowseController.php
@@ -1793,6 +1757,12 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: public/modules/custom/paatokset_ahjo_api/src/Service/TrusteeService.php
+
+		-
+			message: '#^Offset ''calendar_notice_text''\|''committees_boards_url''\|''decision_search_description''\|''decisions_description''\|''documents_description''\|''format''\|''hidden_decisions_text''\|''meeting_calendar_description''\|''meetings_description''\|''non_public_attachments_text''\|''office_holders_url''\|''policymakers_search_description''\|''recording_description''\|''value'' might not exist on ''full_html''\|''https\://www\.test…''\|''Test content\:…''\|''Test content\: non…''\|array\{hidden_decisions_text\: array\{value\: ''Test content\:…'', format\: ''full_html''\}, non_public_attachments_text\: array\{value\: ''Test content\: non…'', format\: ''full_html''\}, documents_description\: array\{value\: ''Test content\:…'', format\: ''full_html''\}, meetings_description\: array\{value\: ''Test content\:…'', format\: ''full_html''\}, recording_description\: array\{value\: ''Test content\:…'', format\: ''full_html''\}, decisions_description\: array\{value\: ''Test content\:…'', format\: ''full_html''\}, meeting_calendar_description\: array\{value\: ''Test content\:…'', format\: ''full_html''\}, decision_search_description\: array\{value\: ''Test content\:…'', format\: ''full_html''\}, \.\.\.\}\|array\{value\: ''Test content\:…''\|''Test content\: non…'', format\: ''full_html''\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: public/modules/custom/paatokset_ahjo_api/tests/src/Kernel/AhjoAdmin/DefaultTextSettingsFormTest.php
 
 		-
 			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|false given\.$#'
@@ -2389,12 +2359,6 @@ parameters:
 			path: public/modules/custom/paatokset_ahjo_api/tests/src/Kernel/SideNav/PolicymakerSideNavTest.php
 
 		-
-			message: '#^Method Drupal\\Tests\\paatokset_ahjo_api\\Kernel\\SideNav\\PolicymakerSideNavTest\:\:testPolicymakerMobileNav\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: public/modules/custom/paatokset_ahjo_api/tests/src/Kernel/SideNav/PolicymakerSideNavTest.php
-
-		-
 			message: '#^Method Drupal\\Tests\\paatokset_ahjo_api\\Kernel\\SideNav\\PolicymakerSideNavTest\:\:testPolicymakerSideNav\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -2487,12 +2451,6 @@ parameters:
 		-
 			message: '#^Method Drupal\\paatokset_ahjo_proxy\\AhjoProxy\:\:addItemToAhjoQueue\(\) should return string\|null but returns int\|string\|false\.$#'
 			identifier: return.type
-			count: 1
-			path: public/modules/custom/paatokset_ahjo_proxy/src/AhjoProxy.php
-
-		-
-			message: '#^Method Drupal\\paatokset_ahjo_proxy\\AhjoProxy\:\:checkDecisionStatus\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: public/modules/custom/paatokset_ahjo_proxy/src/AhjoProxy.php
 
@@ -2913,7 +2871,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property Drupal\\Core\\Entity\\FieldableEntityInterface\:\:\$field_decision_native_id\.$#'
 			identifier: property.notFound
-			count: 11
+			count: 9
 			path: public/modules/custom/paatokset_ahjo_proxy/src/Drush/Commands/AhjoAggregatorCommands.php
 
 		-
@@ -2984,12 +2942,6 @@ parameters:
 
 		-
 			message: '#^Method Drupal\\paatokset_ahjo_proxy\\Drush\\Commands\\AhjoAggregatorCommands\:\:checkDecisionMakers\(\) has parameter \$options with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: public/modules/custom/paatokset_ahjo_proxy/src/Drush/Commands/AhjoAggregatorCommands.php
-
-		-
-			message: '#^Method Drupal\\paatokset_ahjo_proxy\\Drush\\Commands\\AhjoAggregatorCommands\:\:checkDecisionStatus\(\) has parameter \$options with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: public/modules/custom/paatokset_ahjo_proxy/src/Drush/Commands/AhjoAggregatorCommands.php
@@ -3141,7 +3093,7 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$start of method Drupal\\Core\\Entity\\Query\\QueryInterface\:\:range\(\) expects int\|null, string given\.$#'
 			identifier: argument.type
-			count: 13
+			count: 12
 			path: public/modules/custom/paatokset_ahjo_proxy/src/Drush/Commands/AhjoAggregatorCommands.php
 
 		-
@@ -3302,12 +3254,6 @@ parameters:
 
 		-
 			message: '#^Method Drupal\\paatokset_allu\\Entity\\Routing\\EntityRouteProvider\:\:getRoutes\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: public/modules/custom/paatokset_allu/src/Entity/Routing/EntityRouteProvider.php
-
-		-
-			message: '#^Method Drupal\\paatokset_allu\\Entity\\Routing\\EntityRouteProvider\:\:getRoutes\(\) return type has no value type specified in iterable type array\|\(iterable\<Symfony\\Component\\Routing\\Route\>&Symfony\\Component\\Routing\\RouteCollection\)\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: public/modules/custom/paatokset_allu/src/Entity/Routing/EntityRouteProvider.php
@@ -3559,7 +3505,7 @@ parameters:
 			path: public/modules/custom/paatokset_council_info/src/Form/InfoImportForm.php
 
 		-
-			message: '#^Parameter \#1 \$string of function mb_convert_encoding expects array\|string, string\|false given\.$#'
+			message: '#^Parameter \#1 \$string of function mb_convert_encoding expects array\<\*RECURSION\*\|bool\|float\|int\|string\|null\>\|string, string\|false given\.$#'
 			identifier: argument.type
 			count: 1
 			path: public/modules/custom/paatokset_council_info/src/Form/InfoImportForm.php
@@ -3902,12 +3848,6 @@ parameters:
 
 		-
 			message: '#^Function _paatokset_policymakers_get_trustee_ids_from_composition\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: public/modules/custom/paatokset_policymakers/paatokset_policymakers.module
-
-		-
-			message: '#^Function _paatokset_policymakers_page_is_pm_custom_link\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: public/modules/custom/paatokset_policymakers/paatokset_policymakers.module
@@ -4303,12 +4243,6 @@ parameters:
 			path: public/themes/custom/hdbt_subtheme/hdbt_subtheme.theme
 
 		-
-			message: '#^Cannot access offset ''menu_name'' on array\|Drupal\\Component\\Plugin\\Definition\\PluginDefinitionInterface\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: public/themes/custom/hdbt_subtheme/hdbt_subtheme.theme
-
-		-
 			message: '#^Function hdbt_subtheme_get_trustee_content\(\) has parameter \$references with generic interface Drupal\\Core\\Field\\FieldItemListInterface but does not specify its types\: T$#'
 			identifier: missingType.generics
 			count: 1
@@ -4316,12 +4250,6 @@ parameters:
 
 		-
 			message: '#^Function hdbt_subtheme_get_trustee_content\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: public/themes/custom/hdbt_subtheme/hdbt_subtheme.theme
-
-		-
-			message: '#^Function hdbt_subtheme_preprocess_block\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: public/themes/custom/hdbt_subtheme/hdbt_subtheme.theme
@@ -4345,19 +4273,13 @@ parameters:
 			path: public/themes/custom/hdbt_subtheme/hdbt_subtheme.theme
 
 		-
-			message: '#^Function hdbt_subtheme_preprocess_media__view__policymaker_discussion_minutes\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: public/themes/custom/hdbt_subtheme/hdbt_subtheme.theme
-
-		-
 			message: '#^Function hdbt_subtheme_preprocess_media__view__pdf_listing\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: public/themes/custom/hdbt_subtheme/hdbt_subtheme.theme
 
 		-
-			message: '#^Function hdbt_subtheme_preprocess_menu\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
+			message: '#^Function hdbt_subtheme_preprocess_media__view__policymaker_discussion_minutes\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: public/themes/custom/hdbt_subtheme/hdbt_subtheme.theme

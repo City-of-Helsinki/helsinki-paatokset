@@ -87,9 +87,14 @@ class AhjoQueueWorkerBase extends QueueWorkerBase {
       throw new SuspendQueueException('Ahjo Proxy is not operational, suspending.');
     }
 
+    // The callback means the entity has changed in Ahjo, so invalidate
+    // the cached responses before migrating. Otherwise, the migration
+    // would import the cached data.
+    $this->ahjoProxy->invalidateCacheForProxy($data['id'], $entity);
+
     $status = $this->ahjoProxy->migrateSingleEntity($data['id'], $entity);
 
-    $this->ahjoProxy->invalidateCacheForProxy($data['id'], $entity);
+    // This checks the meeting node, so it must run after the migration.
     if ($data['id'] === 'meetings') {
       $this->ahjoProxy->invalidateAgendaItemsCache($entity);
     }

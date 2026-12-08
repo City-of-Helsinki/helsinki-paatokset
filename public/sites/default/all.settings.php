@@ -68,6 +68,7 @@ if ($ahjo_webhook_secret = getenv('AHJO_WEBHOOK_SECRET')) {
 $additionalEnvVars = [
   'ALLU_USERNAME',
   'ALLU_PASSWORD',
+  'DRUPAL_PUBSUB_VAULT',
   'DRUPAL_VARNISH_HOST',
   'DRUPAL_VARNISH_PORT',
   'REDIS_HOST',

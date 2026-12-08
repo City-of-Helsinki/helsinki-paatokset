@@ -439,3 +439,15 @@ msgstr "Kontaktuppgiftssökning"
 
 msgid "Process history"
 msgstr "Beslutshistoria"
+
+msgctxt "Meetings calendar"
+msgid "Previous month"
+msgstr "Föregående månad"
+
+msgctxt "Meetings calendar"
+msgid "Next month"
+msgstr "Nästa månad"
+
+msgctxt "Meetings calendar"
+msgid "Go to the next upcoming meeting"
+msgstr "Gå till nästa kommande möte"
