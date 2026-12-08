@@ -20,12 +20,12 @@ export const getOrganizationCategoryTag = (policymakerId?: string, organizationT
     return { color: 'coat-of-arms', tag: Drupal.t('Committees and boards', {}, { context: 'Decisions search' }) };
   }
 
-  if (organizationType === OrganizationTypes.OFFICIAL) {
-    return { color: 'gold', tag: Drupal.t('Officials', {}, { context: 'Decisions search' }) };
+  if (organizationType === OrganizationTypes.TRUSTEE) {
+    return { color: 'gold', tag: Drupal.t('Trustees', {}, { context: 'Decisions search' }) };
   }
 
-  if (organizationType === OrganizationTypes.TRUSTEE) {
-    return { color: 'bus', tag: Drupal.t('Trustees', {}, { context: 'Decisions search' }) };
+  if (organizationType === OrganizationTypes.PUBLIC_OFFICIAL) {
+    return { color: 'bus', tag: Drupal.t('Public officials', {}, { context: 'Decisions search' }) };
   }
 
   return undefined;

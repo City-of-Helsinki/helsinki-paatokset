@@ -64,10 +64,10 @@ function paatokset_policymakers_preprocess_node__policymaker(&$variables) {
   $policymakerService = \Drupal::service(PolicymakerService::class);
 
   $policymaker = $variables['node'];
+  assert($policymaker instanceof Policymaker);
 
   $policymakerService->setPolicyMakerNode($policymaker);
-  $variables['organization_type'] = $policymakerService->getPolicymakerTypeFromNode($policymaker);
-  assert($policymaker instanceof Policymaker);
+  $variables['organization_type'] = $policymaker->getOrganizationTypeLabel();
   $variables['organization_type_color'] = $policymaker->getPolicymakerClass();
   $variables['organization_hierarchy'] = \Drupal::service(OrganizationPathBuilder::class)->build($policymaker);
   $no_content = TRUE;

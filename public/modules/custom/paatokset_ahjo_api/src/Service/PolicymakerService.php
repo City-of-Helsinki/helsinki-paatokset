@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\paatokset_ahjo_api\Service;
 
-use Drupal\Component\Utility\Html;
-use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Language\LanguageManagerInterface;
@@ -60,7 +58,6 @@ class PolicymakerService {
   public function __construct(
     private readonly LanguageManagerInterface $languageManager,
     private readonly EntityTypeManagerInterface $entityTypeManager,
-    private readonly ConfigFactoryInterface $config,
     private readonly RouteMatchInterface $routeMatch,
     private readonly AliasManagerInterface $pathAliasManager,
     private readonly AliasCleanerInterface $pathAliasCleaner,
@@ -1123,76 +1120,17 @@ class PolicymakerService {
   }
 
   /**
-   * Get organization display type from node. Shouldn't be used for type checks.
-   *
-   * @param \Drupal\node\NodeInterface|null $node
-   *   Policymaker node. Leave empty to use set policymaker.
-   *
-   * @return string|null
-   *   Overridden, default or NULL if node can't be found.
-   */
-  public function getPolicymakerTypeFromNode(?NodeInterface $node = NULL): ?string {
-    $currentLanguage = $this->languageManager->getCurrentLanguage()->getId();
-
-    if ($node === NULL) {
-      $node = $this->getPolicyMaker();
-    }
-    if (!$node instanceof NodeInterface) {
-      return NULL;
-    }
-
-    // First check if label has been manually overriden.
-    if ($node->hasField('field_custom_organization_type') && !$node->get('field_custom_organization_type')->isEmpty()) {
-      return $node->get('field_custom_organization_type')->value;
-    }
-
-    // Check if node is a city council division.
-    if ($node->hasField('field_city_council_division') && $node->get('field_city_council_division')->value) {
-      return $this->getPolicymakerType('Kaupunginhallituksen jaosto', $currentLanguage);
-    }
-
-    // Return NULL if organization type field is empty and no override is set.
-    if (!$node->hasField('field_organization_type') || $node->get('field_organization_type')->isEmpty()) {
-      return NULL;
-    }
-
-    // Check org type field.
-    return $this->getPolicymakerType($node->get('field_organization_type')->value, $currentLanguage);
-  }
-
-  /**
-   * Get display version of organization type.
-   *
-   * @param string $type
-   *   Org type to check.
-   * @param string $langcode
-   *   Langcode to get org type for.
-   *
-   * @return string
-   *   Translated version of type stored in config.
-   */
-  public function getPolicymakerType(string $type, string $langcode = 'fi'): string {
-    $config = $this->config->get('paatokset_ahjo_api.policymaker_labels');
-    $key = Html::cleanCssIdentifier(strtolower($type)) . '_' . $langcode;
-    if ($value = $config->get($key)) {
-      return $value;
-    }
-    return $type;
-  }
-
-  /**
    * Get organization tag render array.
    *
-   * @param \Drupal\node\NodeInterface $node
+   * @param \Drupal\paatokset_ahjo_api\Entity\Policymaker $policymaker
    *   Policymaker node.
    *
    * @return array|null
    *   Render array for tag.
    */
-  public function getPolicymakerTag(NodeInterface $node): ?array {
-    $type = $this->getPolicymakerTypeFromNode($node);
-    assert($node instanceof Policymaker);
-    $color = $node->getPolicymakerClass();
+  public function getPolicymakerTag(Policymaker $policymaker): ?array {
+    $type = $policymaker->getOrganizationTypeLabel();
+    $color = $policymaker->getPolicymakerClass();
 
     if (!$type) {
       return NULL;

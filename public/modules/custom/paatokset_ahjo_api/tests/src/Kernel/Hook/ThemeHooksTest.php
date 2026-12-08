@@ -100,9 +100,9 @@ class ThemeHooksTest extends AhjoEntityKernelTestBase {
   }
 
   /**
-   * Tests decision tree block preprocess.
+   * Tests decision tree block.
    */
-  public function testDecisionTreePreprocess(): void {
+  public function testDecisionTreeBlock(): void {
     $this->config('paatokset_ahjo_api.default_texts')
       ->set('committees_boards_url', '/committees')
       ->set('office_holders_url', '')

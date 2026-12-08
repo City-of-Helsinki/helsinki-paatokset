@@ -331,30 +331,6 @@ parameters:
 			path: public/modules/custom/paatokset_ahjo_api/src/AhjoAdmin/Form/DisallowedDecisionsPrefixesForm.php
 
 		-
-			message: '#^Method Drupal\\paatokset_ahjo_api\\AhjoAdmin\\Form\\PolicymakerLabelSettingsForm\:\:buildForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: public/modules/custom/paatokset_ahjo_api/src/AhjoAdmin/Form/PolicymakerLabelSettingsForm.php
-
-		-
-			message: '#^Method Drupal\\paatokset_ahjo_api\\AhjoAdmin\\Form\\PolicymakerLabelSettingsForm\:\:buildForm\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: public/modules/custom/paatokset_ahjo_api/src/AhjoAdmin/Form/PolicymakerLabelSettingsForm.php
-
-		-
-			message: '#^Method Drupal\\paatokset_ahjo_api\\AhjoAdmin\\Form\\PolicymakerLabelSettingsForm\:\:getEditableConfigNames\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: public/modules/custom/paatokset_ahjo_api/src/AhjoAdmin/Form/PolicymakerLabelSettingsForm.php
-
-		-
-			message: '#^Method Drupal\\paatokset_ahjo_api\\AhjoAdmin\\Form\\PolicymakerLabelSettingsForm\:\:getPolicymakerLabels\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: public/modules/custom/paatokset_ahjo_api/src/AhjoAdmin/Form/PolicymakerLabelSettingsForm.php
-
-		-
 			message: '#^Drupal\\Core\\DependencyInjection\\DependencySerializationTrait does not support private properties\.$#'
 			identifier: dependencySerializationTraitProperty.unsupportedPrivateProperty
 			count: 1

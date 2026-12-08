@@ -98,11 +98,11 @@ export const useDecisionsQuery = (customSearchTerm?: string): Record<string, unk
             ? {
                 bool: {
                   must_not: {
-                    terms: { [DecisionIndex.ORG_TYPE]: [OrganizationTypes.OFFICIAL, OrganizationTypes.TRUSTEE] },
+                    terms: { [DecisionIndex.ORG_TYPE]: [OrganizationTypes.TRUSTEE, OrganizationTypes.PUBLIC_OFFICIAL] },
                   },
                 },
               }
-            : { term: { [DecisionIndex.ORG_TYPE]: OrganizationTypes.TRUSTEE } },
+            : { term: { [DecisionIndex.ORG_TYPE]: OrganizationTypes.PUBLIC_OFFICIAL } },
         );
       }
     });

@@ -26,5 +26,5 @@ decision_search_description:
 policymakers_search_description:
   value: '<p>You can search for decision-makers with the division name or title (in Finnish). You can also search for councillors using the person’s name. You can narrow the search of decision-makers by division.</p><p>You can also browse decision-makers by the City’s organisation. Go to the page <a href="/en/decisionmakers/browse-decision-makers">Browse decision-makers</a>.</p>'
   format: full_html
-committees_boards_url: '/en/decisionmakers#committees-and-boards'
-office_holders_url: '/en/decisionmakers#office-holders:-central-administration'
+committees_boards_url: '/en/decisionmakers/committees-and-boards'
+office_holders_url: '/en/decisionmakers/local-government-officials'
