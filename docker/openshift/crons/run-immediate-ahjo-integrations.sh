@@ -17,7 +17,6 @@ do
     drush ahjo-proxy:update-decisions -v
     drush ahjo-proxy:update-decisions --logic=uniqueid --limit=20 -v
     drush ahjo-proxy:update-decisions --logic=outdated --limit=100 -v
-    drush ahjo-proxy:check-decision-status --limit=100 -v
   fi
   # Sleep for 4 minutes.
   sleep 240
