@@ -148,3 +148,42 @@ msgstr "Social- och hälsovårdsektorn"
 msgctxt "Sector names"
 msgid "Social Services, Health Care and Rescue Services Division"
 msgstr "Social-, hälsovårds- och räddningssektorn"
+
+msgid "Loading meetings"
+msgstr "Laddar möten"
+
+msgctxt "Policymaker type"
+msgid "City board divisions"
+msgstr "Stadsstyrelsens sektioner"
+
+msgctxt "Decision tree"
+msgid "Initiation"
+msgstr "Inledande av ärendet"
+
+msgctxt "Decision tree"
+msgid "Committees and Boards"
+msgstr "Nämnder och direktioner"
+
+msgctxt "Decision tree"
+msgid "City board"
+msgstr "Stadsstyrelssen"
+
+msgctxt "Decision tree"
+msgid "City council"
+msgstr "Stadsfullmäktige"
+
+msgctxt "Decision tree"
+msgid "Implementation"
+msgstr "Verkställande"
+
+msgctxt "Decision tree"
+msgid "Public official decision"
+msgstr "Tjänsteinnehavarbeslut"
+
+msgctxt "Decision tree"
+msgid "Standard decision-making process"
+msgstr "Allmän beslutsprocess"
+
+msgctxt "Decision tree"
+msgid "Standard process for public official decisions"
+msgstr "Normal process för tjänsteinnehavarbeslut"

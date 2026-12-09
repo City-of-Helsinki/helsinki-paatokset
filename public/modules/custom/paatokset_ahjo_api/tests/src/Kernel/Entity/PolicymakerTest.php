@@ -66,4 +66,40 @@ class PolicymakerTest extends AhjoEntityKernelTestBase {
     $this->assertNotEmpty($policymaker->getOrganization());
   }
 
+  /**
+   * Tests organization type label.
+   */
+  public function testGetOrganizationTypeLabel(): void {
+    $storage = $this->container->get(EntityTypeManagerInterface::class)
+      ->getStorage('node');
+
+    $cases = [
+      'Public officials' => ['field_organization_type' => 'Viranhaltija'],
+      'Committees and boards' => ['field_organization_type' => 'Jaosto'],
+      'City board divisions' => [
+        'field_organization_type' => 'Jaosto',
+        'field_city_council_division' => TRUE,
+      ],
+      'Custom type' => [
+        'field_organization_type' => 'Viranhaltija',
+        'field_custom_organization_type' => 'Custom type',
+      ],
+      // Types without a label fall back to the value from Ahjo.
+      'Tiimi' => ['field_organization_type' => 'Tiimi'],
+    ];
+
+    foreach ($cases as $expected => $values) {
+      $policymaker = $storage->create([
+        'type' => 'policymaker',
+        'title' => $expected,
+      ] + $values);
+      $this->assertInstanceOf(Policymaker::class, $policymaker);
+      $this->assertEquals($expected, $policymaker->getOrganizationTypeLabel());
+    }
+
+    $policymaker = $storage->create(['type' => 'policymaker', 'title' => 'No type']);
+    $this->assertInstanceOf(Policymaker::class, $policymaker);
+    $this->assertNull($policymaker->getOrganizationTypeLabel());
+  }
+
 }

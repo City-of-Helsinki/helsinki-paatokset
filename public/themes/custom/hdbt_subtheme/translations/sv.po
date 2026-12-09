@@ -142,7 +142,7 @@ msgid "Decisions of decision-making bodies"
 msgstr "Organens beslut"
 
 msgctxt "Decisions search"
-msgid "Decisions of office holders"
+msgid "Decisions of public officials"
 msgstr "Tjänsteinnehavares beslut"
 
 msgctxt "Decisions search"
@@ -178,12 +178,12 @@ msgid "Choose dates"
 msgstr "Välj tidpunkt"
 
 msgctxt "Decisions search"
-msgid "Choose range"
-msgstr "Välj datum"
+msgid "Choose your date range"
+msgstr "Välj eget tidsintervall"
 
 msgctxt "Decisions search"
-msgid "Back"
-msgstr "Tillbaka"
+msgid "Show preset date ranges"
+msgstr "Visa färdiga tidsintervall"
 
 msgctxt "Decisions search"
 msgid "Past week"
@@ -199,11 +199,11 @@ msgstr "Senaste året"
 
 msgctxt "Decisions search"
 msgid "Start date"
-msgstr "Från"
+msgstr "Startdatum"
 
 msgctxt "Decisions search"
 msgid "End date"
-msgstr "Till"
+msgstr "Slutdatum"
 
 msgctxt "Decisions search"
 msgid "All dates"
@@ -226,7 +226,7 @@ msgid "The City's decisions"
 msgstr "Stadens beslut"
 
 msgctxt "Decisions search"
-msgid "The City of Helsinki uses Finnish in its decision-making. You can browse the service in English, but the decision documents themselves are only available in Finnish. The Decisions service compiles all decision-making by the City of Helsinki in one place. You can find decisions made by the Helsinki City Council, City Board, committees, office holders and other authorities of Helsinki in Finnish."
+msgid "The City of Helsinki uses Finnish in its decision-making. You can browse the service in English, but the decision documents themselves are only available in Finnish. The Decisions service compiles all decision-making by the City of Helsinki in one place. You can find decisions made by the Helsinki City Council, City Board, committees, public officials and other authorities of Helsinki in Finnish."
 msgstr "Helsingfors stads huvudspråk för beslutsfattande är finska. Stadsfullmäktiges beslut finns dock på svenska i tjänsten. Tjänsten Beslut samlar ihop Helsingfors stads beslutsfattande. I tjänsten finns bland annat beslut som fattats av Helsingfors stadsfullmäktige, stadsstyrelsen, nämnderna och tjänsteinnehavarna."
 
 msgctxt "Decisions search"
@@ -246,7 +246,7 @@ msgid "Read the instructions for refining your search."
 msgstr "Läs anvisningar om hur du kan precisera sökningen."
 
 msgctxt "Decisions search"
-msgid "You can find the City of Helsinki\'s decision-making body and office holder decisions starting from 2017 in the search."
+msgid "You can find the City of Helsinki\'s decision-making body and public official decisions starting from 2017 in the search."
 msgstr "Du hittar i sökningen Helsingfors organs och tjänsteinnehavares beslut från och med år 2017."
 
 msgctxt "Decisions search"
@@ -280,7 +280,7 @@ msgid "City Council"
 msgstr "Stadsfullmäktige"
 
 msgctxt "Decisions search"
-msgid "Officials"
+msgid "Trustees"
 msgstr "Förtroendevalda"
 
 msgctxt "Decisions search"
@@ -288,8 +288,9 @@ msgid "City Hall"
 msgstr "Stadsstyrelsen"
 
 msgctxt "Decisions search"
-msgid "Trustees"
+msgid "Public officials"
 msgstr "Tjänsteinnehavare"
+
 msgctxt "Announcements and notifications list"
 msgid "All announcements and notifications"
 msgstr "Alla kungörelser och meddelanden"
@@ -355,7 +356,7 @@ msgid "No results"
 msgstr "Inga resultat"
 
 msgctxt "Decisions search"
-msgid "Decisions of office holders"
+msgid "Decisions of public officials"
 msgstr "Tjänsteinnehavares beslut"
 
 msgctxt "Decisions search"
@@ -438,3 +439,15 @@ msgstr "Kontaktuppgiftssökning"
 
 msgid "Process history"
 msgstr "Beslutshistoria"
+
+msgctxt "Meetings calendar"
+msgid "Previous month"
+msgstr "Föregående månad"
+
+msgctxt "Meetings calendar"
+msgid "Next month"
+msgstr "Nästa månad"
+
+msgctxt "Meetings calendar"
+msgid "Go to the next upcoming meeting"
+msgstr "Gå till nästa kommande möte"

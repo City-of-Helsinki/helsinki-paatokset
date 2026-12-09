@@ -13,6 +13,7 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Extension\ModuleExtensionList;
 use Drupal\Core\File\FileExists;
 use Drupal\file\FileRepositoryInterface;
+use Drupal\migrate\Plugin\MigrationInterface;
 use Drupal\node\NodeInterface;
 use Drupal\node\NodeStorageInterface;
 use Drupal\paatokset_ahjo_proxy\AhjoBatchBuilder;
@@ -319,7 +320,7 @@ class AhjoAggregatorCommands extends DrushCommands {
    */
   #[Command(name: 'ahjo-proxy:check-dm-status', aliases: ['ap:cdms'])]
   public function checkDecisionMakerStatus() {
-    $this->logger->info('Checking organization and office holder status.');
+    $this->logger->info('Checking organization and public official status.');
 
     $query = $this->nodeStorage->getQuery()
       ->accessCheck(TRUE)
@@ -978,86 +979,88 @@ class AhjoAggregatorCommands extends DrushCommands {
   }
 
   /**
-   * Check decision PDF status for unpublished decisions.
+   * Re-imports unpublished decisions, so their status is re-evaluated.
    *
-   * @param array $options
+   * The decision migration unpublishes decisions without a PDF or content,
+   * and publishes them again once Ahjo provides the data. This repairs the
+   * decisions that the removed ahjo-proxy:check-decision-status command
+   * unpublished permanently. Decisions that are no longer available in Ahjo
+   * are left untouched.
+   *
+   * @param array<string, mixed> $options
    *   Additional options for the command.
    */
-  #[Command(name: 'ahjo-proxy:check-decision-status', aliases: ['ap:cds'])]
+  #[Command(name: 'ahjo-proxy:reimport-unpublished-decisions', aliases: ['ap:rud'])]
+  #[Usage(name: 'ahjo-proxy:reimport-unpublished-decisions --dry', description: 'Lists the decisions that would be re-imported.')]
   #[Option('limit', 'Limit processing to certain amount of nodes.')]
-  public function checkDecisionStatus(
+  #[Option('dry', 'Dry run, only lists the decisions.')]
+  public function reimportUnpublishedDecisions(
     array $options = [
       'limit' => NULL,
+      'dry' => NULL,
     ],
   ): void {
-    $this->logger->info('Fetching data from API...');
-
+    // Only decisions checked by the removed status check. Others may have
+    // been unpublished for other reasons.
     $query = $this->nodeStorage->getQuery()
-      ->accessCheck(TRUE)
+      ->accessCheck(FALSE)
       ->condition('type', 'decision')
-      ->condition('status', 1)
+      ->condition('status', 0)
       ->condition('field_is_decision', 1)
+      ->condition('field_status_checked', 1)
+      ->exists('field_decision_native_id')
       ->sort('field_meeting_date', 'DESC')
       ->latestRevision();
 
-    $or = $query->orConditionGroup();
-    $or->notExists('field_status_checked');
-    $or->condition('field_status_checked', 0);
-    $query->condition($or);
-
     $limit = (int) ($options['limit'] ?? 0);
     if ($limit) {
-      $this->logger->info('Limiting nodes to: ' . $limit);
-      $query->range('0', $limit);
+      $query->range(0, $limit);
     }
 
     $ids = $query->execute();
     $this->logger->info('Total nodes: ' . count($ids));
 
-    $operations = [];
-    $count = 0;
+    $results = ['published' => 0, 'unpublished' => 0, 'missing' => 0, 'failed' => 0];
     foreach ($ids as $id) {
       $node = $this->nodeStorage->load($id);
-      /** @var \Drupal\Core\Entity\FieldableEntityInterface $node */
-      if (!$node->hasField('field_decision_native_id') || $node->get('field_decision_native_id')->isEmpty()) {
+      if (!$node instanceof NodeInterface) {
+        continue;
+      }
+      $native_id = $node->get('field_decision_native_id')->value;
+
+      if (!empty($options['dry'])) {
+        $this->logger->info("Would re-import $native_id (nid: $id)");
         continue;
       }
 
-      $native_id = $node->field_decision_native_id->value;
-      // Local adjustments for fetching decisions through proxy.
-      if (!empty(getenv('AHJO_PROXY_BASE_URL'))) {
-        $endpoint = 'decisions/single/' . $native_id;
+      $this->ahjoProxy->invalidateCacheForProxy('decisions', $native_id);
+      $status = $this->ahjoProxy->migrateSingleEntity('decisions', $native_id);
+
+      $this->nodeStorage->resetCache([$id]);
+      $node = $this->nodeStorage->load($id);
+
+      // Ahjo returned no data for the decision.
+      if ($status === 0) {
+        $results['missing']++;
+        $this->logger->info("Decision $native_id (nid: $id) is not available in Ahjo");
+      }
+      elseif ($status !== MigrationInterface::RESULT_COMPLETED || !$node instanceof NodeInterface) {
+        $results['failed']++;
+        $this->logger->warning("Could not re-import $native_id (nid: $id), migration returned with status: $status");
+      }
+      elseif ($node->isPublished()) {
+        $results['published']++;
+        $this->logger->info("Published $native_id (nid: $id)");
       }
       else {
-        $endpoint = 'decisions/' . $native_id;
+        $results['unpublished']++;
+        $this->logger->info("Kept $native_id unpublished (nid: $id)");
       }
-
-      $count++;
-      $data = [
-        'nid' => $node->id(),
-        'native_id' => $node->field_decision_native_id->value,
-        'count' => $count,
-        'endpoint' => $endpoint,
-      ];
-
-      $operations[] = [
-        '\Drupal\paatokset_ahjo_proxy\AhjoProxy::checkDecisionStatus',
-        [$data],
-      ];
     }
 
-    if (empty($operations)) {
-      $this->logger->info('Nothing to import.');
-      return;
+    if (empty($options['dry'])) {
+      $this->logger->info(vsprintf('Published: %d, kept unpublished: %d, not in Ahjo: %d, failed: %d', $results));
     }
-
-    batch_set([
-      'title' => 'Updating attachments for decisions.',
-      'operations' => $operations,
-      'finished' => '\Drupal\paatokset_ahjo_proxy\AhjoProxy::finishDecisions',
-    ]);
-
-    drush_backend_batch_process();
   }
 
   /**

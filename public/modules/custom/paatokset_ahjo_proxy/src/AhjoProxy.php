@@ -1270,63 +1270,6 @@ class AhjoProxy {
   }
 
   /**
-   * Static callback function for checking decision publication status.
-   *
-   * @param mixed $data
-   *   Data for operation.
-   * @param mixed $context
-   *   Context for batch operation.
-   */
-  public static function checkDecisionStatus($data, &$context) {
-    $messenger = \Drupal::messenger();
-    $context['message'] = 'Checking item number ' . $data['count'] . ' (nid:' . $data['nid'] . ')';
-
-    static::initBatchContext($context);
-
-    /** @var \Drupal\paatokset_ahjo_proxy\AhjoProxy $ahjo_proxy */
-    $ahjo_proxy = \Drupal::service('paatokset_ahjo_proxy');
-    $node = Node::load($data['nid']);
-
-    // Fetch decision content from endpoint.
-    $content = NULL;
-    if ($data['endpoint']) {
-      $content = $ahjo_proxy->getData($data['endpoint'], NULL);
-    }
-
-    // Local data is formatted a bit differently.
-    if (!empty($content['decisions'])) {
-      $content = $content['decisions'][0];
-    }
-    // Single decisions from endpoint still come as an array.
-    else {
-      $content = reset($content);
-    }
-
-    $unpublish = FALSE;
-    if (!empty($content)) {
-      // Unpublish if fileURI is missing.
-      if (empty($content['PDF']) || empty($content['PDF']['FileURI'])) {
-        $unpublish = TRUE;
-      }
-      // Unpublish if content and motion fields are empty.
-      if (empty($content['Content']) && empty($content['Motion'])) {
-        $unpublish = TRUE;
-      }
-      if ($unpublish) {
-        $messenger->addMessage('Status not OK, unpublishing nid: ' . $node->id());
-        $node->set('status', 0);
-      }
-      $node->set('field_status_checked', 1);
-      $node->save();
-      $context['results']['items'][] = $node->id();
-    }
-    else {
-      $messenger->addMessage('Could not fetch dates for for nid: ' . $node->id());
-      $context['results']['failed'][] = $node->id();
-    }
-  }
-
-  /**
    * Static callback function for processing decision attachment data.
    *
    * @param mixed $data

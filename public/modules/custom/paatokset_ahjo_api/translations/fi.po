@@ -168,3 +168,42 @@ msgstr "Sosiaali- ja terveystoimiala"
 msgctxt "Sector names"
 msgid "Social Services, Health Care and Rescue Services Division"
 msgstr "Sosiaali-, terveys- ja pelastustoimiala"
+
+msgid "Loading meetings"
+msgstr "Ladataan kokouksia"
+
+msgctxt "Policymaker type"
+msgid "City board divisions"
+msgstr "Kaupunginhallituksen jaostot"
+
+msgctxt "Decision tree"
+msgid "Initiation"
+msgstr "Vireilletulo"
+
+msgctxt "Decision tree"
+msgid "Committees and Boards"
+msgstr "Lautakunnat ja johtokunnat"
+
+msgctxt "Decision tree"
+msgid "City board"
+msgstr "Kaupunginhallitus"
+
+msgctxt "Decision tree"
+msgid "City council"
+msgstr "Kaupunginvaltuusto"
+
+msgctxt "Decision tree"
+msgid "Implementation"
+msgstr "Toimeenpano"
+
+msgctxt "Decision tree"
+msgid "Public official decision"
+msgstr "Viranhaltijapäätös"
+
+msgctxt "Decision tree"
+msgid "Standard decision-making process"
+msgstr "Tavallinen päätöksenteon kulku"
+
+msgctxt "Decision tree"
+msgid "Standard process for public official decisions"
+msgstr "Viranhaltijapäätösten tavanomainen prosessi"

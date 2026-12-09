@@ -6,11 +6,12 @@
   "license": "MIT",
   "repository": "github:City-of-Helsinki/helsinki-paatokset",
   "@comment scripts": [
-    "Every build, lint and format script below runs inside a disposable Node container via the sandbox command."
+    "Every build, lint and format script below runs inside a disposable Node container via the sandbox command.",
+    "preinstall removes the theme builder copy, so npm i copies the current builder from hdbt.",
+    "After updating hdbt by hand, run npm install ../../contrib/hdbt/theme-builder and commit package-lock.json. The Update config action does this for hdbt releases."
   ],
   "scripts": {
-    "preinstall": "rm -rf node_modules/@hdbt/theme-builder && npm install ../../contrib/hdbt/theme-builder --loglevel=silent",
-    "postinstall": "npm --prefix ../../contrib/hdbt install --no-audit --progress=false --loglevel=silent",
+    "preinstall": "rm -rf node_modules/@hdbt/theme-builder && npm --prefix ../../contrib/hdbt ci --ignore-scripts --no-audit --no-fund",
     "dev": "sandbox node theme-builder.mjs --watch --dev",
     "dev-with-remote-data": "HDBT_ELASTIC_DEV_URL=https://paatokset-elastic-proxy.test.hel.ninja npm run dev",
     "build": "sandbox sh -c 'npm run format:js --loglevel=silent && npm run lint --loglevel=silent && npm run validate-ts && node theme-builder.mjs'",
@@ -37,10 +38,7 @@
     },
     "diff": "^8.0.3",
     "qs": "^6.16.0",
-    "yauzl": "^3.2.1",
-    "svg-sprite": {
-      "glob": "^13.0.0"
-    }
+    "yauzl": "^3.2.1"
   },
   "dependencies": {
     "@elastic/elasticsearch": "^8.17.1",
