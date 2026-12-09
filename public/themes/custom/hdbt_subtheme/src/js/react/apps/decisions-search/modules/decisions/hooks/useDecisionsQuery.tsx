@@ -90,22 +90,19 @@ export const useDecisionsQuery = (customSearchTerm?: string): Record<string, unk
       filter.push({ terms: { [DecisionIndex.POLICYMAKER_ID]: dmSelection.map((dm: { value: string }) => dm.value) } });
     }
 
-    [Components.BODIES, Components.TRUSTEES].forEach((component) => {
-      const value = submittedState[component];
-      if (typeof value === 'boolean' && value === true) {
-        filter.push(
-          component === Components.BODIES
-            ? {
-                bool: {
-                  must_not: {
-                    terms: { [DecisionIndex.ORG_TYPE]: [OrganizationTypes.TRUSTEE, OrganizationTypes.PUBLIC_OFFICIAL] },
-                  },
-                },
-              }
-            : { term: { [DecisionIndex.ORG_TYPE]: OrganizationTypes.PUBLIC_OFFICIAL } },
-        );
-      }
-    });
+    const bodiesSelected = submittedState[Components.BODIES] === true;
+    const trusteesSelected = submittedState[Components.TRUSTEES] === true;
+    if (bodiesSelected && !trusteesSelected) {
+      filter.push({
+        bool: {
+          must_not: {
+            terms: { [DecisionIndex.ORG_TYPE]: [OrganizationTypes.TRUSTEE, OrganizationTypes.PUBLIC_OFFICIAL] },
+          },
+        },
+      });
+    } else if (trusteesSelected && !bodiesSelected) {
+      filter.push({ term: { [DecisionIndex.ORG_TYPE]: OrganizationTypes.PUBLIC_OFFICIAL } });
+    }
 
     const boolQuery: estypes.QueryDslBoolQuery = { filter };
     if (should.length) {
