@@ -36,45 +36,54 @@ export const initialParamsAtom = atom(initialParams);
 export const searchActiveAtom = atom(true);
 
 type aggType = { [key: string]: estypes.AggregationsAggregate };
+
+/**
+ * Parse search state from URL params. Sector values are kept only if they
+ * exist in the loaded aggregations.
+ */
+export const paramsToState = (params: URLSearchParams, aggs: aggType | undefined): SearchState => {
+  const state = { ...defaultState };
+
+  Object.entries(defaultState).forEach(([key, value]) => {
+    if (
+      key === Components.SECTOR &&
+      params.get(key)?.length &&
+      (aggs?.[key] as estypes.AggregationsStringTermsAggregate)?.buckets?.length
+    ) {
+      const sectorParam = params.get(key);
+      const sectorAgg = aggs?.[key] as estypes.AggregationsStringTermsAggregate;
+      const buckets = sectorAgg.buckets as estypes.AggregationsStringTermsBucket[];
+      const selectedOptions = sectorParam?.split(',').filter((param) => buckets.some((bucket) => bucket.key === param));
+      if (selectedOptions?.length) {
+        (state as Record<string, unknown>)[key] = selectedOptions.map((option) => ({
+          label: option,
+          value: option,
+        }));
+      }
+    } else if (key !== Components.SECTOR) {
+      const param = params.get(key);
+      if (typeof value === 'number' && param !== null) {
+        const parsedValue = Number.parseInt(param, 10);
+        if (!Number.isNaN(parsedValue)) {
+          (state as Record<string, unknown>)[key] = parsedValue;
+        }
+      } else if (param !== null) {
+        (state as Record<string, unknown>)[key] = param;
+      }
+    }
+  });
+
+  return state;
+};
+
 const aggsBaseAtom = atom<aggType | undefined>(undefined);
 export const aggsAtom = atom(
   (get) => get(aggsBaseAtom),
   (_get, set, aggs: aggType) => {
-    const initialState = { ...defaultState };
-
-    Object.entries(defaultState).forEach(([key, value]) => {
-      if (
-        key === Components.SECTOR &&
-        initialParams.get(key)?.length &&
-        (aggs?.[key] as estypes.AggregationsStringTermsAggregate)?.buckets?.length
-      ) {
-        const sectorParam = initialParams.get(key);
-        const sectorAgg = aggs[key] as estypes.AggregationsStringTermsAggregate;
-        const buckets = sectorAgg.buckets as estypes.AggregationsStringTermsBucket[];
-        const selectedOptions = sectorParam
-          ?.split(',')
-          .filter((param) => buckets.some((bucket) => bucket.key === param));
-        if (selectedOptions?.length) {
-          (initialState as Record<string, unknown>)[key] = selectedOptions.map((option) => ({
-            label: option,
-            value: option,
-          }));
-        }
-      } else {
-        const param = initialParams.get(key);
-        if (typeof value === 'number' && param !== null) {
-          const parsedValue = Number.parseInt(param, 10);
-          if (!Number.isNaN(parsedValue)) {
-            (initialState as Record<string, unknown>)[key] = parsedValue;
-          }
-        } else if (param !== null) {
-          (initialState as Record<string, unknown>)[key] = param;
-        }
-      }
-    });
+    const initialState = paramsToState(initialParams, aggs);
 
     set(searchStateAtom, initialState);
-    set(submittedStateAtom, initialState);
+    set(submittedBaseAtom, initialState);
     set(aggsBaseAtom, aggs);
   },
 );
@@ -109,6 +118,20 @@ export const submittedStateAtom = atom(
     stateToURLParams(newValue);
   },
 );
+
+// Sync state from the URL after browser back / forward navigation.
+// Sets the base atoms directly so history is never pushed: that would wipe the
+// forward history.
+export const syncFromUrlAtom = atom(null, (get, set, params: URLSearchParams) => {
+  const aggs = get(aggsBaseAtom);
+  if (!aggs) {
+    return;
+  }
+
+  const state = paramsToState(params, aggs);
+  set(submittedBaseAtom, state);
+  set(searchStateAtom, state);
+});
 
 export const resetStateAtom = atom(null, (_get, set) => {
   set(searchStateAtom, defaultState);
