@@ -75,6 +75,13 @@ source:
     case_id:
       type: string
 process:
+  # Ahjo returns an empty response for cases it cannot find, which results in
+  # a row without a case ID. Skip these to avoid overwriting existing nodes.
+  _skip_if_case_id_is_empty:
+    plugin: skip_on_empty
+    method: row
+    source: case_id
+    message: 'Case ID missing for case.'
   type:
     plugin: default_value
     default_value: case
