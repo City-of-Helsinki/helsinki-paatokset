@@ -21,6 +21,7 @@ abstract class AhjoEntityKernelTestBase extends KernelTestBase {
     'paatokset_policymakers',
     'file',
     'text',
+    'filter',
     'field',
     'datetime',
     'json_field',
