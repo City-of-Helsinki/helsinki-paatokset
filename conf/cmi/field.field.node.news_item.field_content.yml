@@ -5,7 +5,7 @@ dependencies:
   config:
     - field.storage.node.field_content
     - node.type.news_item
-    - paragraphs.paragraphs_type.gallery
+    - paragraphs.paragraphs_type.banner
     - paragraphs.paragraphs_type.image
     - paragraphs.paragraphs_type.remote_video
     - paragraphs.paragraphs_type.text
@@ -17,7 +17,7 @@ id: node.news_item.field_content
 field_name: field_content
 entity_type: node
 bundle: news_item
-label: 'Content region'
+label: Sisältöalue
 description: ''
 required: false
 translatable: true
