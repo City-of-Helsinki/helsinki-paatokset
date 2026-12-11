@@ -11,7 +11,7 @@ import { getBaseSearchTermQuery } from '../../../common/utils/Query';
 import { Components } from '../enum/Components';
 import { Events } from '../enum/Events';
 import { PolicymakerIndex } from '../enum/IndexFields';
-import { getDecisionMakersAtom, getElasticUrlAtom, setDecisionMakersAtom } from '../store';
+import { getDecisionMakersAtom, getElasticUrlAtom, historySyncAtom, setDecisionMakersAtom } from '../store';
 
 const dataFields = ['title', 'trustee_name', 'field_last_name', 'field_first_name'];
 
@@ -57,6 +57,8 @@ export const DMSelect = () => {
   const url = useAtomValue(getElasticUrlAtom);
   const setDecisionMakers = useSetAtom(setDecisionMakersAtom);
   const getDMSelectValue = useAtomCallback(useCallback((get) => get(getDecisionMakersAtom), []));
+  // Changes on back / forward navigation: resets the storage from the restored selections.
+  const historySync = useAtomValue(historySyncAtom);
 
   const onChange = (selectedOptions: Array<{ label: string; value: string }>) => {
     setDecisionMakers(selectedOptions);
@@ -103,6 +105,7 @@ export const DMSelect = () => {
     onChange,
     onSearch: getDecisionMakers,
     open: false,
+    updateKey: String(historySync),
     options: (getDMSelectValue() as Array<{ label: string | undefined; value: string }>).map((dm) => ({
       ...dm,
       selected: true,
@@ -137,6 +140,7 @@ export const DMSelect = () => {
   return (
     <Select
       {...restProps}
+      key={historySync}
       children={filteredChildren}
       className='hdbt-search__dropdown'
       theme={defaultMultiSelectTheme}

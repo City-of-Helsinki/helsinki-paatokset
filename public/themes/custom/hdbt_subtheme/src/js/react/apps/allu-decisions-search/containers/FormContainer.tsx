@@ -7,7 +7,7 @@ import { defaultMultiSelectTheme } from '@/react/common/constants/selectTheme';
 import { DateRangeSelect } from '@/react/common/DateRangeSelect';
 import FilterButton from '@/react/common/FilterButton';
 import SelectionsWrapper from '@/react/common/SelectionsWrapper';
-import { selectionsAtom, setSelectionsAtom } from '../store';
+import { historySyncAtom, selectionsAtom, setSelectionsAtom } from '../store';
 import type { Selections } from '../types/Selections';
 
 export const FormContainer = ({ typeOptions }: { typeOptions?: Array<{ label: string; value: string }> }) => {
@@ -19,6 +19,15 @@ export const FormContainer = ({ typeOptions }: { typeOptions?: Array<{ label: st
     end: selections.end,
   });
   const [endDisabled, setEndDisabled] = useState<boolean>(false);
+
+  // Reset the local form state when the selections are restored by back / forward navigation.
+  const historySync = useAtomValue(historySyncAtom);
+  const [syncedHistory, setSyncedHistory] = useState(historySync);
+  if (syncedHistory !== historySync) {
+    setSyncedHistory(historySync);
+    setType(selections.type);
+    setDates({ start: selections.start, end: selections.end });
+  }
   // When the component mounts and endDisabled is enabled and start date is set
   // but end date is not, set end date to match start date.
   useEffect(() => {
@@ -63,6 +72,8 @@ export const FormContainer = ({ typeOptions }: { typeOptions?: Array<{ label: st
         className='hdbt-search__filter hdbt-search--react__text-field'
         defaultValue={selections.q}
         id='q'
+        // Remount to show the restored search term after back / forward navigation.
+        key={historySync}
         label={Drupal.t('Name of street or park', {}, { context: 'Allu decision search' })}
         placeholder={Drupal.t('Eg. Mannerheimintie', {}, { context: 'Allu decision search' })}
         type='search'
