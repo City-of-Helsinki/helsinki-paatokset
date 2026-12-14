@@ -312,7 +312,7 @@ final class AhjoCase extends RemoteEntityBase implements EntityPublishedInterfac
    * @param \Drupal\paatokset_ahjo_api\Entity\Decision $decision
    *   Current decision.
    *
-   * @return Decision|null
+   * @return \Drupal\paatokset_ahjo_api\Entity\Decision|null
    *   Adjacent decision in the list.
    */
   private function getAdjacentDecision(int $offset, Decision $decision): ?Decision {
