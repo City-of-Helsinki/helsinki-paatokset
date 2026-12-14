@@ -115,7 +115,7 @@ class TokenFactoryTest extends UnitTestCase {
    *
    * @param mixed|\Drupal\Core\State\StateInterface $token
    *   Current token.
-   * @param int|TimeInterface $time
+   * @param int|\Drupal\Component\Datetime\TimeInterface $time
    *   Mocked current timestamp.
    * @param array $responses
    *   Http responses.

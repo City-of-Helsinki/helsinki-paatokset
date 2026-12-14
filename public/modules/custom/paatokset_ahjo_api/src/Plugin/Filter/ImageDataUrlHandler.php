@@ -17,7 +17,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *   id = "paatokset_image_data_url_handler",
  *   title = @Translation("Paatokset: Image data URL handler"),
  *   description = @Translation("Allows data URLs for images. NOTE: This filter must be run after 'Limit allowed HTML tags and correct faulty HTML' filter."),
- *   type = Drupal\filter\Plugin\FilterInterface::TYPE_MARKUP_LANGUAGE,
+ *   type = \Drupal\paatokset_ahjo_api\Plugin\Filter\Drupal\filter\Plugin\FilterInterface::TYPE_MARKUP_LANGUAGE,
  *   settings = {},
  *   weight = -10
  * )
