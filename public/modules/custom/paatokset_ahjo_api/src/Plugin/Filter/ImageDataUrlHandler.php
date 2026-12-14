@@ -6,22 +6,23 @@ namespace Drupal\paatokset_ahjo_api\Plugin\Filter;
 
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\filter\Attribute\Filter;
 use Drupal\filter\FilterProcessResult;
 use Drupal\filter\Plugin\FilterBase;
+use Drupal\filter\Plugin\FilterInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Provides a 'Image Data URL handler' filter.
- *
- * @Filter(
- *   id = "paatokset_image_data_url_handler",
- *   title = @Translation("Paatokset: Image data URL handler"),
- *   description = @Translation("Allows data URLs for images. NOTE: This filter must be run after 'Limit allowed HTML tags and correct faulty HTML' filter."),
- *   type = \Drupal\paatokset_ahjo_api\Plugin\Filter\Drupal\filter\Plugin\FilterInterface::TYPE_MARKUP_LANGUAGE,
- *   settings = {},
- *   weight = -10
- * )
  */
+#[Filter(
+  id: 'paatokset_image_data_url_handler',
+  title: new TranslatableMarkup('Paatokset: Image data URL handler'),
+  type: FilterInterface::TYPE_MARKUP_LANGUAGE,
+  description: new TranslatableMarkup("Allows data URLs for images. NOTE: This filter must be run after 'Limit allowed HTML tags and correct faulty HTML' filter."),
+  weight: -10,
+)]
 final class ImageDataUrlHandler extends FilterBase implements ContainerFactoryPluginInterface {
 
   /**
