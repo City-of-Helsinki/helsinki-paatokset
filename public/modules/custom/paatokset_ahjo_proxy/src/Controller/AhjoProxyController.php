@@ -264,7 +264,7 @@ class AhjoProxyController extends ControllerBase {
    * @param string $nativeId
    *   Native ID.
    *
-   * @return \Drupal\paatokset_ahjo_proxy\Controller\GuzzleHttp\Psr7\Response
+   * @return \GuzzleHttp\Psr7\Response
    *   Response to HTTP request from Ahjo API.
    */
   public function getFile(string $nativeId): Response {
