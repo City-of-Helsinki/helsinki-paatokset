@@ -4,6 +4,7 @@ import { useAtomValue, useSetAtom } from 'jotai';
 import { useAtomCallback } from 'jotai/utils';
 import { useCallback, useEffect } from 'react';
 import { defaultMultiSelectTheme } from '@/react/common/constants/selectTheme';
+import { getCurrentLanguage } from '@/react/common/helpers/GetCurrentLanguage';
 import { clearAllSelectionsFromStorage, updateSelectionsInStorage } from '@/react/common/helpers/HDS';
 import type { PolicyMaker } from '../../../common/types/PolicyMaker';
 import { getBaseSearchTermQuery } from '../../../common/utils/Query';
@@ -141,6 +142,7 @@ export const DMSelect = () => {
       theme={defaultMultiSelectTheme}
       texts={{
         label: Drupal.t('Decision-maker / Division', {}, { context: 'Decisions search' }),
+        language: getCurrentLanguage(window.drupalSettings.path.currentLanguage),
         placeholder: Drupal.t('All decision-makers and divisions', {}, { context: 'Decisions search' }),
       }}
     />

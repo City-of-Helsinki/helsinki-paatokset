@@ -10,6 +10,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\BubbleableMetadata;
 use Drupal\views\Attribute\ViewsFilter;
 use Drupal\views\Plugin\views\filter\FilterPluginBase;
+use Drupal\views\Plugin\views\query\DateSqlInterface;
 use Drupal\views\Plugin\views\query\Sql;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -25,11 +26,17 @@ final class YearFilter extends FilterPluginBase {
   private Connection $connection;
 
   /**
+   * Database specific date SQL.
+   */
+  protected DateSqlInterface $dateSql;
+
+  /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
     $instance = new self($configuration, $plugin_id, $plugin_definition);
     $instance->connection = $container->get(Connection::class);
+    $instance->dateSql = $container->get('views.date_sql');
     return $instance;
   }
 
@@ -178,10 +185,11 @@ final class YearFilter extends FilterPluginBase {
       }
     }
 
-    match ($this->getTimeFieldType()) {
-      'timestamp' => $query->addExpression("FROM_UNIXTIME($this->table.$this->realField, '%Y')", 'year'),
-      'datetime' => $query->addExpression("YEAR($this->table.$this->realField)", 'year'),
-    };
+    $field = $this->dateSql->getDateField("$this->table.$this->realField", match ($this->getTimeFieldType()) {
+      'timestamp' => FALSE,
+      'datetime' => TRUE,
+    });
+    $query->addExpression($this->dateSql->getDateFormat($field, 'Y'), 'year');
 
     $query->isNotNull("$this->table.$this->realField");
     $query->orderBy('year', 'DESC');

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Drupal\paatokset_ahjo_api\Controller;
 
 use Drupal\Component\Render\MarkupInterface;
-use Drupal\Component\Utility\Html;
 use Drupal\Core\Cache\CacheableJsonResponse;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\DependencyInjection\AutowireTrait;
@@ -14,7 +13,6 @@ use Drupal\paatokset_ahjo_api\Entity\AhjoCase;
 use Drupal\paatokset_ahjo_api\Entity\Decision;
 use Drupal\paatokset_ahjo_api\Entity\Policymaker;
 use Drupal\paatokset_ahjo_api\Service\CaseService;
-use Drupal\paatokset_ahjo_api\Service\PolicymakerService;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -28,7 +26,6 @@ final class CaseController extends ControllerBase {
   public function __construct(
     private readonly CaseService $caseService,
     private readonly RendererInterface $renderer,
-    private readonly PolicymakerService $policymakerService,
   ) {
   }
 
@@ -90,13 +87,9 @@ final class CaseController extends ControllerBase {
     $build = [
       '#theme' => 'decision_content',
       '#selectedDecision' => $decision,
-      '#policymaker_is_active' => $policymaker?->isActive() ?? FALSE,
-      '#selected_class' => Html::cleanCssIdentifier($policymaker?->getPolicymakerClass() ?? 'color-board'),
+      '#policymaker' => $policymaker,
       '#decision_org_name' => $policymaker?->getPolicymakerName() ?? $decision->getDecisionMakerOrgName(),
-      '#organization_type_name' => $this->policymakerService->getPolicymakerTypeFromNode($policymaker) ?? NULL,
       '#decision_content' => $decision->parseContent(),
-      '#decision_section' => $decision->getFormattedDecisionSection(),
-      '#vote_results' => $decision->getVotingResults(),
     ];
     return $this->renderer->renderInIsolation($build);
   }

@@ -131,6 +131,10 @@ source:
       name: issued_date
       label: Issued Date
       selector: PDF/Issued
+    -
+      name: pdf_file_uri
+      label: PDF file URI
+      selector: PDF/FileURI
   ids:
     native_id:
       type: string
@@ -297,6 +301,16 @@ process:
       index:
         - Name
   field_meeting_id: meeting_id
+  status:
+    plugin: ahjo_decision_status
+    source:
+      - pdf_file_uri
+      - content
+      - motion
+      - organization_id
+      - section
+      - meeting_date
+      - decision_date
 destination:
   plugin: 'entity:node'
 migration_dependencies: {  }

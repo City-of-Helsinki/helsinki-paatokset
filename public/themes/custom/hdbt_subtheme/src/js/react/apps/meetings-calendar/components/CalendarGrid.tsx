@@ -1,10 +1,11 @@
 import { formatDayShort, parseLocalDate } from '../helpers/date';
-import type { CalendarDay as CalendarDayData } from '../types/Meeting';
+import type { CalendarDay as CalendarDayData, NextMeeting } from '../types/Meeting';
 import { MeetingRow } from './MeetingRow';
 
 interface CalendarDayProps {
   day: CalendarDayData;
   isToday: boolean;
+  nextMeeting: NextMeeting | null;
 }
 
 const WEEKDAY_LABELS: Record<number, string> = {
@@ -17,7 +18,7 @@ const WEEKDAY_LABELS: Record<number, string> = {
   6: 'Saturday',
 };
 
-const CalendarDay = ({ day, isToday }: CalendarDayProps) => {
+const CalendarDay = ({ day, isToday, nextMeeting }: CalendarDayProps) => {
   const date = parseLocalDate(day.date);
   const hasMeetings = day.meetings.length > 0;
 
@@ -30,17 +31,20 @@ const CalendarDay = ({ day, isToday }: CalendarDayProps) => {
     .join(' ');
 
   return (
-    <li className={classes}>
+    <li className={classes} aria-current={isToday ? 'date' : undefined}>
       <h3 className='meetings-calendar__day__header'>
         <span>{Drupal.t(WEEKDAY_LABELS[date.getDay()], {}, { context: 'Meeting calendar weekday.' })}</span>
         <span>{formatDayShort(date)}.</span>
       </h3>
       {hasMeetings ? (
-        day.meetings.map((meeting) => (
+        day.meetings.map((meeting, index) => (
           <MeetingRow
             key={`${meeting.policymaker}-${meeting.startTime}-${meeting.title}`}
             meeting={meeting}
             date={date}
+            focusTargetId={
+              nextMeeting?.date === day.date && nextMeeting.index === index ? nextMeeting.elementId : undefined
+            }
           />
         ))
       ) : (
@@ -53,12 +57,13 @@ const CalendarDay = ({ day, isToday }: CalendarDayProps) => {
 interface CalendarGridProps {
   days: CalendarDayData[];
   todayDate: string;
+  nextMeeting: NextMeeting | null;
 }
 
-export const CalendarGrid = ({ days, todayDate }: CalendarGridProps) => (
+export const CalendarGrid = ({ days, todayDate, nextMeeting }: CalendarGridProps) => (
   <ul className='meetings-calendar__grid'>
     {days.map((day) => (
-      <CalendarDay key={day.date} day={day} isToday={day.date === todayDate} />
+      <CalendarDay key={day.date} day={day} isToday={day.date === todayDate} nextMeeting={nextMeeting} />
     ))}
   </ul>
 );

@@ -96,7 +96,7 @@ class SpecialStatus extends ProcessorPluginBase {
         ->getPolicymaker($item->getLanguage())
         ?->getOrganizationType();
 
-      if ($policymakerOrgType == OrganizationType::OFFICE_HOLDER) {
+      if ($policymakerOrgType == OrganizationType::PUBLIC_OFFICIAL) {
         $status = self::TRUSTEE;
       }
     }
