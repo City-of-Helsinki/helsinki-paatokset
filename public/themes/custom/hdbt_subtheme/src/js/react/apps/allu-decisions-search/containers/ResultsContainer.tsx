@@ -1,4 +1,3 @@
-// biome-ignore-all lint/complexity/noUselessFragments: @todo UHF-12501
 import { useAtomValue, useSetAtom } from 'jotai';
 import type { SyntheticEvent } from 'react';
 import { GhostList } from '@/react/common/GhostList';
@@ -21,10 +20,8 @@ export const ResultsContainer = ({
   queryString,
   trigger,
 }: {
-  // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-  data: any;
-  // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-  error: any;
+  data?: { hits?: { hits: Result<Decision>[]; total: { value: number } } };
+  error?: Error;
   isValidating: boolean;
   queryString: string;
   trigger: Selections;
@@ -73,22 +70,18 @@ export const ResultsContainer = ({
   return (
     <div key='results' className='react-search__results'>
       <ResultsHeader
-        resultText={
-          <>
-            {Drupal.formatPlural(
-              total,
-              '1 decision',
-              '@count decisions',
-              { '@count': total },
-              { context: 'Allu decision search' },
-            )}
-          </>
-        }
+        resultText={Drupal.formatPlural(
+          total,
+          '1 decision',
+          '@count decisions',
+          { '@count': total },
+          { context: 'Allu decision search' },
+        )}
         ref={scrollTarget}
       />
       <div className='hdbt-search--react__results--container'>
         <div ref={resultsListRef}>
-          {results.map(({ _source }: Result<Decision>) => (
+          {results.map(({ _source }) => (
             <ResultCard key={_source.search_api_id[0]} {..._source} />
           ))}
         </div>

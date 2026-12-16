@@ -59,7 +59,7 @@ export const SelectionsContainer = () => {
           ] as (keyof SearchState)[]
         ).includes(key as keyof SearchState),
     )
-    .forEach(([key, value], index) => {
+    .forEach(([key, value]) => {
       const typedKey = key as keyof SearchState;
 
       if (Array.isArray(value) && value.length && (key === Components.CATEGORY || key === Components.DECISIONMAKER)) {
@@ -92,8 +92,7 @@ export const SelectionsContainer = () => {
       ) {
         selections.push(
           <FilterButton
-            // biome-ignore lint/suspicious/noArrayIndexKey: @todo UHF-12501
-            key={`${key}-${value}-${index}`}
+            key={`${key}-${value}`}
             clearSelection={() => setStateItemToFalse(typedKey as keyof Pick<SearchState, 'bodies' | 'trustees'>)}
             value={
               key === Components.BODIES

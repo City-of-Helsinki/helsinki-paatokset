@@ -40,8 +40,9 @@ const selectionsToURLParams = (currentParams: Selections) => {
     const [key, value] = entry;
 
     if (value && Array.isArray(value) && value.length) {
-      /** biome-ignore lint/suspicious/useIterableCallbackReturn: @todo UHF-12501 */
-      value.forEach((option) => params.set(key, option.label));
+      value.forEach((option) => {
+        params.set(key, option.label);
+      });
     } else if (value && !Array.isArray(value)) {
       params.set(key, value);
     }
