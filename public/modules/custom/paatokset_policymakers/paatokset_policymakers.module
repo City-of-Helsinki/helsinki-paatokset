@@ -458,7 +458,7 @@ function _paatokset_policymakers_invalidate_policymaker_cache_tags(FieldableEnti
   $tags = array_unique($tags);
 
   if (!empty($tags)) {
-    /** @var Drupal\Core\Cache\CacheTagsInvalidator $cache_invalidator */
+    /** @var \Drupal\Core\Cache\CacheTagsInvalidator $cache_invalidator */
     $cache_invalidator = \Drupal::service('cache_tags.invalidator');
     $cache_invalidator->invalidateTags($tags);
   }

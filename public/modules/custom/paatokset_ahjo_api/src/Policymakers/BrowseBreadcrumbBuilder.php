@@ -51,7 +51,7 @@ class BrowseBreadcrumbBuilder implements BreadcrumbBuilderInterface {
 
     $langcode = $this->languageManager->getCurrentLanguage()->getId();
 
-    $route = match($langcode) {
+    $route = match ($langcode) {
       'fi' => '/fi/paattajat',
       'sv' => '/sv/beslutsfattare',
       default => '/en/decisionmakers',
