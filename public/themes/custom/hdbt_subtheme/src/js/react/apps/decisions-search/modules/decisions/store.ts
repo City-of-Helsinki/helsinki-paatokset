@@ -44,70 +44,99 @@ const initialParams = new URLSearchParams(window.location.search);
 export const initialParamsAtom = atom(initialParams);
 
 type aggType = { [key: string]: estypes.AggregationsAggregate };
+
+export const paramsToState = (
+  params: URLSearchParams,
+  aggs: aggType | undefined,
+  knownDecisionMakers: Map<string, string | undefined> = new Map(),
+): { state: SearchState; unresolved: string[] } => {
+  const state = { ...defaultState };
+  const unresolved: string[] = [];
+
+  Object.entries(defaultState).forEach(([key, value]) => {
+    const param = params.get(key);
+
+    if (key === Components.CATEGORY) {
+      const buckets = (aggs?.[key] as estypes.AggregationsStringTermsAggregate | undefined)?.buckets as
+        | estypes.AggregationsStringTermsBucket[]
+        | undefined;
+      if (!param?.length || !buckets?.length) {
+        return;
+      }
+      const selectedOptions = param.split(',').filter((option) => buckets.some((bucket) => bucket.key === option));
+      if (selectedOptions.length) {
+        state[key] = selectedOptions.map((option) => ({ label: categoryToLabel(option), value: option }));
+      }
+    } else if (key === Components.DECISIONMAKER) {
+      if (!param?.length) {
+        return;
+      }
+      const buckets = ((aggs?.[key] as estypes.AggregationsStringTermsAggregate | undefined)?.buckets ??
+        []) as estypes.AggregationsStringTermsBucket[];
+      const selectedOptions: SelectOption[] = [];
+
+      param.split(',').forEach((id) => {
+        const bucket = buckets.find((item) => item.key === id);
+        if (bucket) {
+          const titleAgg = (bucket as Record<string, estypes.AggregationsStringTermsAggregate>)[PolicymakerIndex.TITLE];
+          const titleBuckets = titleAgg?.buckets as estypes.AggregationsStringTermsBucket[] | undefined;
+          // Decision makers without a title are dropped, as on initial load.
+          if (titleBuckets?.length) {
+            selectedOptions.push({ label: titleBuckets[0].key as string | undefined, value: id });
+          }
+        } else if (knownDecisionMakers.has(id)) {
+          selectedOptions.push({ label: knownDecisionMakers.get(id), value: id });
+        } else {
+          unresolved.push(id);
+        }
+      });
+
+      if (selectedOptions.length) {
+        state[key] = selectedOptions;
+      }
+    } else if (
+      typeof value === 'boolean' &&
+      param === 'true' &&
+      (key === Components.BODIES || key === Components.TRUSTEES)
+    ) {
+      state[key] = true;
+    } else if (param !== null && Object.hasOwn(state, key)) {
+      (state as Record<string, unknown>)[key] = param;
+    }
+  });
+
+  return { state, unresolved };
+};
+
+// Labels of decision makers this page has shown, so restoring them from the URL
+// on back / forward doesn't need a new aggregations request.
+const knownDecisionMakersAtom = atom<Map<string, string | undefined>>(new Map());
+const rememberDecisionMakersAtom = atom(null, (get, set, state: SearchState) => {
+  const known = get(knownDecisionMakersAtom);
+  const missing = state[Components.DECISIONMAKER].filter((option) => !known.has(option.value));
+  if (!missing.length) {
+    return;
+  }
+  const updated = new Map(known);
+  missing.forEach((option) => {
+    updated.set(option.value, option.label);
+  });
+  set(knownDecisionMakersAtom, updated);
+});
+
+// Incremented on back / forward navigation, so components that keep their own
+// state (HDS select storage) can re-read it from the atoms.
+export const historySyncAtom = atom<number>(0);
+
 const aggsBaseAtom = atom<aggType | undefined>(undefined);
 export const aggsAtom = atom(
   (get) => get(aggsBaseAtom),
   (_get, set, aggs: aggType) => {
-    const initialState = { ...defaultState };
-
-    Object.entries(defaultState).forEach(([key, value]) => {
-      if (
-        key === Components.CATEGORY &&
-        initialParams.get(key)?.length &&
-        (aggs?.[key] as estypes.AggregationsStringTermsAggregate)?.buckets?.length
-      ) {
-        const categoryParam = initialParams.get(key);
-        const categoryAgg = aggs[key] as estypes.AggregationsStringTermsAggregate;
-        const buckets = categoryAgg.buckets as estypes.AggregationsStringTermsBucket[];
-        const selectedOptions = categoryParam
-          ?.split(',')
-          .filter((param) => buckets.some((bucket) => bucket.key === param));
-        if (selectedOptions?.length) {
-          (initialState as Record<string, unknown>)[key] = selectedOptions.map((option) => ({
-            label: categoryToLabel(option),
-            value: option,
-          }));
-        }
-      } else if (
-        key === Components.DECISIONMAKER &&
-        initialParams.get(key)?.length &&
-        (aggs?.[key] as estypes.AggregationsStringTermsAggregate)?.buckets?.length
-      ) {
-        const paramsValue = initialParams.get(key)?.split(',');
-        const decisionMakerAgg = aggs[key] as estypes.AggregationsStringTermsAggregate;
-        const buckets = decisionMakerAgg.buckets as estypes.AggregationsStringTermsBucket[];
-        const selectedOptions = buckets.filter((bucket) => paramsValue?.includes(bucket.key as string));
-        if (selectedOptions.length) {
-          (initialState as Record<string, unknown>)[key] = selectedOptions
-            .filter(
-              (option) =>
-                (option as Record<string, estypes.AggregationsStringTermsAggregate>)[PolicymakerIndex.TITLE]?.buckets
-                  ?.length,
-            )
-            .map((option) => {
-              const titleAgg = (option as Record<string, estypes.AggregationsStringTermsAggregate>)[
-                PolicymakerIndex.TITLE
-              ];
-              const titleBuckets = titleAgg?.buckets as estypes.AggregationsStringTermsBucket[] | undefined;
-              return { label: titleBuckets?.[0]?.key as string | undefined, value: option.key as string };
-            });
-        }
-      } else {
-        const param = initialParams.get(key);
-        if (
-          typeof value === 'boolean' &&
-          param === 'true' &&
-          (key === Components.BODIES || key === Components.TRUSTEES)
-        ) {
-          initialState[key] = true;
-        } else if (param !== null && Object.hasOwn(initialState, key)) {
-          (initialState as Record<string, unknown>)[key] = param;
-        }
-      }
-    });
+    const { state: initialState } = paramsToState(initialParams, aggs);
 
     set(searchStateAtom, initialState);
-    set(submittedStateAtom, initialState);
+    set(submittedBaseAtom, initialState);
+    set(rememberDecisionMakersAtom, initialState);
     set(aggsBaseAtom, aggs);
   },
 );
@@ -140,9 +169,28 @@ export const submittedStateAtom = atom(
   (_get, set, newValue: SearchState) => {
     set(submittedBaseAtom, newValue);
     set(searchStateAtom, newValue);
+    set(rememberDecisionMakersAtom, newValue);
     stateToURLParams(newValue);
   },
 );
+
+export const syncFromUrlAtom = atom(null, (get, set, params: URLSearchParams) => {
+  const aggs = get(aggsBaseAtom);
+  if (!aggs) {
+    return;
+  }
+
+  const { state, unresolved } = paramsToState(params, aggs, get(knownDecisionMakersAtom));
+
+  if (unresolved.length) {
+    window.location.reload();
+    return;
+  }
+
+  set(submittedBaseAtom, state);
+  set(searchStateAtom, state);
+  set(historySyncAtom, (count) => count + 1);
+});
 export const resetStateAtom = atom(null, (_get, set) => {
   set(searchStateAtom, defaultState);
   set(submittedStateAtom, defaultState);
