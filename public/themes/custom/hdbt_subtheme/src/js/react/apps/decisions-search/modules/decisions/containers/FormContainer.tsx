@@ -1,15 +1,16 @@
 import { Button } from 'hds-react';
-import { useSetAtom } from 'jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { BodiesFilter } from '../components/BodiesFilter';
 import { CategoryFilter } from '../components/CategoryFilter';
 import { DateFilter } from '../components/DateFilter';
 import { DMSelect } from '../components/DMSelect';
 import { SearchBar } from '../components/SearchBar';
 import { TrusteeFilter } from '../components/TrusteeFilter';
-import { updateQueryAtom } from '../store';
+import { historySyncAtom, updateQueryAtom } from '../store';
 import { SelectionsContainer } from './SelectionsContainer';
 
 export const FormContainer = () => {
+  const historySync = useAtomValue(historySyncAtom);
   const updateQuery = useSetAtom(updateQueryAtom);
 
   return (
@@ -22,7 +23,7 @@ export const FormContainer = () => {
       }}
       role='search'
     >
-      <SearchBar />
+      <SearchBar key={historySync} />
       <div className='hdbt-search--react__dropdown-filters'>
         <DateFilter />
         <CategoryFilter />

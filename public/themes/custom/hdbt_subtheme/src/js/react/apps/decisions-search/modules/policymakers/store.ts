@@ -76,6 +76,10 @@ export const paramsToState = (params: URLSearchParams, aggs: aggType | undefined
   return state;
 };
 
+// Incremented on back / forward navigation, so components that keep their own
+// state (the HDS Search input) can be remounted with the restored values.
+export const historySyncAtom = atom<number>(0);
+
 const aggsBaseAtom = atom<aggType | undefined>(undefined);
 export const aggsAtom = atom(
   (get) => get(aggsBaseAtom),
@@ -131,6 +135,7 @@ export const syncFromUrlAtom = atom(null, (get, set, params: URLSearchParams) =>
   const state = paramsToState(params, aggs);
   set(submittedBaseAtom, state);
   set(searchStateAtom, state);
+  set(historySyncAtom, (count) => count + 1);
 });
 
 export const resetStateAtom = atom(null, (_get, set) => {

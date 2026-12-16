@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, type MockInstance, test, vi } 
 import { Components } from './enum/Components';
 import {
   aggsAtom,
+  historySyncAtom,
   paramsToState,
   type SearchState,
   searchStateAtom,
@@ -54,6 +55,18 @@ describe('policymakers search url state', () => {
     expect(store.get(submittedStateAtom)?.[Components.SEARCHBAR]).toBeUndefined();
     expect(store.get(submittedStateAtom)?.[Components.SECTOR]).toEqual([{ label: 'Kasvatus', value: 'Kasvatus' }]);
     expect(store.get(searchStateAtom)).toEqual(store.get(submittedStateAtom));
+  });
+
+  test('syncFromUrlAtom keeps the search term case and remounts the search input', () => {
+    const store = createStore();
+    store.set(aggsAtom, aggs);
+    const historySync = store.get(historySyncAtom);
+
+    store.set(syncFromUrlAtom, new URLSearchParams(`${Components.SEARCHBAR}=lääkäri`));
+
+    expect(store.get(submittedStateAtom)?.[Components.SEARCHBAR]).toBe('lääkäri');
+    expect(store.get(searchStateAtom)?.[Components.SEARCHBAR]).toBe('lääkäri');
+    expect(store.get(historySyncAtom)).toBe(historySync + 1);
   });
 
   test('syncFromUrlAtom does nothing before aggregations are loaded', () => {
