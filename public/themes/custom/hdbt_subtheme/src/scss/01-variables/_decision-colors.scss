@@ -4,25 +4,30 @@ $color-office-holder: $color-bus-medium-light;
 $color-trustee: $color-gold-medium-light;
 $color-board: $color-coat-of-arms-medium-light;
 
-
-// Background colors
-.bg--color-council {
+// Background colors. The .hds-tag variant is more specific so it overrides
+// the background set by HDS for tags.
+.bg--color-council,
+.hds-tag.bg--color-council {
   background-color: $color-council;
 }
 
-.bg--color-cabinet {
+.bg--color-cabinet,
+.hds-tag.bg--color-cabinet {
   background-color: $color-cabinet;
 }
 
-.bg--color-office-holder {
+.bg--color-office-holder,
+.hds-tag.bg--color-office-holder {
   background-color: $color-office-holder;
 }
 
-.bg--color-trustee {
+.bg--color-trustee,
+.hds-tag.bg--color-trustee {
   background-color: $color-trustee;
 }
 
-.bg--color-board {
+.bg--color-board,
+.hds-tag.bg--color-board {
   background-color: $color-board;
 }
 
