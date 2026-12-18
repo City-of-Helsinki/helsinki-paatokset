@@ -17,11 +17,11 @@ final readonly class Organization {
   /**
    * Constructs a new instance.
    *
-   * @param OrganizationInfo $info
+   * @param \Drupal\paatokset_ahjo_api\AhjoProxy\DTO\OrganizationInfo $info
    *   Current organization.
-   * @param OrganizationInfo|null $parent
+   * @param \Drupal\paatokset_ahjo_api\AhjoProxy\DTO\OrganizationInfo|null $parent
    *   Parent organization (NULL for root organization).
-   * @param array<OrganizationInfo> $children
+   * @param array<\Drupal\paatokset_ahjo_api\AhjoProxy\DTO\OrganizationInfo> $children
    *   Child organizations.
    * @param array $sector
    *   Organization sector (?).

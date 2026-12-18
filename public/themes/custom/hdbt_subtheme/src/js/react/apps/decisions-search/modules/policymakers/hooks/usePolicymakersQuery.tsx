@@ -26,7 +26,9 @@ export const usePolicymakersQuery = (): string => {
       ]).forEach((item) => {
         should.push(item);
       });
-      should.push({ wildcard: { [`${PolicymakerIndex.TITLE}.keyword`]: `*${searchTerm}*` } });
+      should.push({
+        wildcard: { [`${PolicymakerIndex.TITLE}.keyword`]: { value: `*${searchTerm}*`, case_insensitive: true } },
+      });
     }
 
     const sectorFilter = submittedState?.[Components.SECTOR];

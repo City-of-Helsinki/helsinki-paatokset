@@ -259,7 +259,7 @@ function hdbt_subtheme_theme(): array {
 /**
  * Get trustee content via field value.
  *
- * @param Drupal\Core\Field\FieldItemListInterface $references
+ * @param \Drupal\Core\Field\FieldItemListInterface $references
  *   JSON references.
  *
  * @return array

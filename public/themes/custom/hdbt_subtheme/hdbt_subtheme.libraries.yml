@@ -3,6 +3,8 @@ global-styling:
   css:
     theme:
       dist/css/styles.min.css: {}
+  dependencies:
+    - hdbt/global-styling
 
 global-scripting:
   version: 1.2
