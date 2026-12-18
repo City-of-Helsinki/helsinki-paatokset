@@ -1,5 +1,5 @@
 import { useAtomValue, useSetAtom } from 'jotai';
-import type { SyntheticEvent } from 'react';
+import type { MouseEvent } from 'react';
 import { GhostList } from '@/react/common/GhostList';
 import useSearchFocusManagement from '@/react/common/hooks/useSearchFocusManagement';
 import Pagination from '@/react/common/Pagination';
@@ -37,7 +37,7 @@ export const ResultsContainer = ({
     trigger,
   );
 
-  const updatePage = (event: SyntheticEvent<HTMLButtonElement>, index: number) => {
+  const updatePage = (event: MouseEvent<HTMLAnchorElement>, index: number) => {
     event.preventDefault();
     setSelections({ page: index.toString() }, true);
     onPageChange();

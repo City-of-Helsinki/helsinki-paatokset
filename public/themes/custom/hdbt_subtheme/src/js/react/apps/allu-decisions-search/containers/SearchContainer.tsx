@@ -1,11 +1,12 @@
-import { useAtomValue } from 'jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { useAtomCallback } from 'jotai/utils';
 import { useCallback, useRef } from 'react';
 import useSWR from 'swr';
 import timeoutFetch from '@/react/common/helpers/TimeoutFetch';
+import usePopState from '@/react/common/hooks/usePopState';
 import type { AggregationItem } from '@/types/Aggregation';
 import { formQuery, matchTypeLabel } from '../helpers';
-import { getElasticUrlAtom, selectionsAtom, urlAtom } from '../store';
+import { getElasticUrlAtom, selectionsAtom, syncFromUrlAtom, urlAtom } from '../store';
 import { FormContainer } from './FormContainer';
 import { ResultsContainer } from './ResultsContainer';
 
@@ -15,6 +16,8 @@ export const SearchContainer = () => {
   const elasticUrl = useAtomValue(getElasticUrlAtom);
   const typeOptions = useRef(undefined);
   const readSelections = useAtomCallback(useCallback((get) => get(selectionsAtom), []));
+  const syncFromUrl = useSetAtom(syncFromUrlAtom);
+  usePopState(syncFromUrl);
 
   const fetcher = async () => {
     const queryBody = formQuery(readSelections());
