@@ -4,6 +4,7 @@ import { useCallback, useRef } from 'react';
 import useSWR from 'swr';
 import timeoutFetch from '@/react/common/helpers/TimeoutFetch';
 import usePopState from '@/react/common/hooks/usePopState';
+import type { AggregationItem } from '@/types/Aggregation';
 import { formQuery, matchTypeLabel } from '../helpers';
 import { getElasticUrlAtom, selectionsAtom, syncFromUrlAtom, urlAtom } from '../store';
 import { FormContainer } from './FormContainer';
@@ -47,10 +48,10 @@ export const SearchContainer = () => {
     const [aggs, results] = json.responses;
 
     if (aggs.aggregations?.typeOptions?.buckets) {
-      typeOptions.current = aggs.aggregations.typeOptions.buckets.map(
-        // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-        (bucket: any) => ({ label: matchTypeLabel(bucket.key), value: bucket.key }),
-      );
+      typeOptions.current = aggs.aggregations.typeOptions.buckets.map((bucket: AggregationItem) => ({
+        label: matchTypeLabel(bucket.key),
+        value: bucket.key,
+      }));
     }
 
     return results;

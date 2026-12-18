@@ -1,4 +1,3 @@
-// biome-ignore-all lint/suspicious/useIterableCallbackReturn: @todo UHF-12501
 import type { estypes } from '@elastic/elasticsearch';
 import { useAtomValue } from 'jotai';
 import { useMemo } from 'react';
@@ -50,10 +49,12 @@ export const useDecisionsQuery = (customSearchTerm?: string): Record<string, unk
 
     const searchTerm = getSearchTerm();
     if (searchTerm?.toString().length) {
-      getBaseSearchTermQuery(searchTerm, dataFields).forEach((item) => should.push(item));
-      getAdvancedBoostQuery(searchTerm, DecisionIndex.SUBJECT).forEach((item) => should.push(item));
-      [DecisionIndex.DECISION_CONTENT, DecisionIndex.DECISION_MOTION].forEach((field) =>
-        should.push({ constant_score: { filter: { match: { [field]: searchTerm } }, boost: 1.0 } }),
+      should.push(
+        ...getBaseSearchTermQuery(searchTerm, dataFields),
+        ...getAdvancedBoostQuery(searchTerm, DecisionIndex.SUBJECT),
+        ...[DecisionIndex.DECISION_CONTENT, DecisionIndex.DECISION_MOTION].map((field) => ({
+          constant_score: { filter: { match: { [field]: searchTerm } }, boost: 1.0 },
+        })),
       );
     }
 
