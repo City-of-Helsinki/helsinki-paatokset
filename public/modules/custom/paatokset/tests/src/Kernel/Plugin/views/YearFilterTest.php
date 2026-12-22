@@ -120,6 +120,7 @@ class YearFilterTest extends ViewsKernelTestBase {
     $filter->buildExposedForm($form, $formState);
 
     $this->assertEquals('helfi_select', $form['year']['#type'] ?? '');
+    $this->assertTrue($form['year']['#validated']);
     $this->assertEquals([
       '2023' => '2023',
       '2024' => '2024',

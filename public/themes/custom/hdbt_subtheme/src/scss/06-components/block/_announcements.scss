@@ -8,3 +8,9 @@
     }
   }
 }
+
+// Add margin when announcement is present on front page without breadcrumb
+.is-front:not(:has(.hds-breadcrumb)) .block--announcements .hds-notification {
+  margin-block-end: $spacing;
+  margin-block-start: $spacing;
+}
