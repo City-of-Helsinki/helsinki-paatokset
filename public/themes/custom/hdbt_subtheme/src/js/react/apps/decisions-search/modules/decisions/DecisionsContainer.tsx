@@ -27,8 +27,8 @@ export const DecisionsContainer = () => {
       return {
         // Merge the aggregations of every response into one object.
         aggregations: Object.fromEntries(
-          results.responses.flatMap((res: { aggregations: Record<string, estypes.AggregationsAggregate> }) =>
-            Object.entries(res.aggregations),
+          results.responses.flatMap((res: { aggregations?: Record<string, estypes.AggregationsAggregate> }) =>
+            Object.entries(res.aggregations ?? {}),
           ),
         ),
       };
