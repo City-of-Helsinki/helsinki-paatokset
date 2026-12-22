@@ -119,13 +119,6 @@ content:
     third_party_settings: {  }
     weight: 2
     region: content
-  ai_summary:
-    type: text_default
-    label: hidden
-    settings: {  }
-    third_party_settings: {  }
-    weight: 4
-    region: content
 hidden:
   created: true
   has_unit: true
