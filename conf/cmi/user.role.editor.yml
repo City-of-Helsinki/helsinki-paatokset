@@ -35,6 +35,7 @@ dependencies:
     - external_entities
     - file
     - filter
+    - helfi_ai
     - helfi_api_base
     - helfi_tpr
     - helfi_users
@@ -235,6 +236,8 @@ permissions:
   - 'update own tpr_service'
   - 'update own tpr_unit'
   - 'use favorites'
+  - 'use helfi ai summary'
+  - 'use helfi ai title suggestion'
   - 'use menu link attributes'
   - 'use text format full_html'
   - 'use text format minimal'
