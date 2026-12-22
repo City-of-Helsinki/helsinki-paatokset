@@ -4395,16 +4395,16 @@
         },
         {
             "name": "drupal/hdbt",
-            "version": "6.24.8",
+            "version": "6.24.9",
             "source": {
                 "type": "git",
                 "url": "https://github.com/City-of-Helsinki/drupal-hdbt.git",
-                "reference": "b9ef94989d9cfad37b5d6cc19b6f07c10895ce24"
+                "reference": "d8f76b74c7756d65d7550b3976e20d8a9ae7f2ff"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/City-of-Helsinki/drupal-hdbt/zipball/b9ef94989d9cfad37b5d6cc19b6f07c10895ce24",
-                "reference": "b9ef94989d9cfad37b5d6cc19b6f07c10895ce24",
+                "url": "https://api.github.com/repos/City-of-Helsinki/drupal-hdbt/zipball/d8f76b74c7756d65d7550b3976e20d8a9ae7f2ff",
+                "reference": "d8f76b74c7756d65d7550b3976e20d8a9ae7f2ff",
                 "shasum": ""
             },
             "require": {
@@ -4423,11 +4423,11 @@
                 "Drupal"
             ],
             "support": {
-                "source": "https://github.com/City-of-Helsinki/drupal-hdbt/tree/6.24.8",
+                "source": "https://github.com/City-of-Helsinki/drupal-hdbt/tree/6.24.9",
                 "issues": "https://github.com/City-of-Helsinki/drupal-hdbt/issues"
             },
-            "time": "2026-12-18T13:03:41+00:00",
-            "published-time": "2026-12-18T13:04:28+00:00"
+            "time": "2026-12-22T19:00:49+00:00",
+            "published-time": "2026-12-22T19:02:01+00:00"
         },
         {
             "name": "drupal/hdbt_admin",
@@ -17287,16 +17287,16 @@
         },
         {
             "name": "twig/html-extra",
-            "version": "v3.31.1",
+            "version": "v3.32.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/twigphp/html-extra.git",
-                "reference": "e25770102c1447ba769fedb76552864a7c82d900"
+                "reference": "1831727b582e0e12f4bf57dd81a80735c8d887df"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/twigphp/html-extra/zipball/e25770102c1447ba769fedb76552864a7c82d900",
-                "reference": "e25770102c1447ba769fedb76552864a7c82d900",
+                "url": "https://api.github.com/repos/twigphp/html-extra/zipball/1831727b582e0e12f4bf57dd81a80735c8d887df",
+                "reference": "1831727b582e0e12f4bf57dd81a80735c8d887df",
                 "shasum": ""
             },
             "require": {
@@ -17339,7 +17339,7 @@
                 "twig"
             ],
             "support": {
-                "source": "https://github.com/twigphp/html-extra/tree/v3.31.1"
+                "source": "https://github.com/twigphp/html-extra/tree/v3.32.0"
             },
             "funding": [
                 {
@@ -17351,8 +17351,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-24T11:48:58+00:00",
-            "published-time": "2026-11-24T12:48:56+00:00"
+            "time": "2026-12-06T22:05:29+00:00",
+            "published-time": "2026-12-19T18:44:05+00:00"
         },
         {
             "name": "twig/twig",
@@ -22845,16 +22845,16 @@
         },
         {
             "name": "vincentlanglet/twig-cs-fixer",
-            "version": "4.2.0",
+            "version": "4.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/VincentLanglet/Twig-CS-Fixer.git",
-                "reference": "d214d84f48cb40122b0bac1bdd723e2afb8adbdd"
+                "reference": "4dabc5b62d572b774aa11f847befd23dcc273465"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/VincentLanglet/Twig-CS-Fixer/zipball/d214d84f48cb40122b0bac1bdd723e2afb8adbdd",
-                "reference": "d214d84f48cb40122b0bac1bdd723e2afb8adbdd",
+                "url": "https://api.github.com/repos/VincentLanglet/Twig-CS-Fixer/zipball/4dabc5b62d572b774aa11f847befd23dcc273465",
+                "reference": "4dabc5b62d572b774aa11f847befd23dcc273465",
                 "shasum": ""
             },
             "require": {
@@ -22910,7 +22910,7 @@
             "homepage": "https://github.com/VincentLanglet/Twig-CS-Fixer",
             "support": {
                 "issues": "https://github.com/VincentLanglet/Twig-CS-Fixer/issues",
-                "source": "https://github.com/VincentLanglet/Twig-CS-Fixer/tree/4.2.0"
+                "source": "https://github.com/VincentLanglet/Twig-CS-Fixer/tree/4.2.1"
             },
             "funding": [
                 {
@@ -22918,8 +22918,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-26T08:32:15+00:00",
-            "published-time": "2026-11-26T08:32:50+00:00"
+            "time": "2026-12-19T17:13:36+00:00",
+            "published-time": "2026-12-19T17:14:12+00:00"
         },
         {
             "name": "webflo/drupal-finder",

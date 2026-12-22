@@ -6,10 +6,8 @@ import { formatHDSDate, parseHDSDate } from '@/react/common/helpers/dateUtils';
 const isValidDate = (_date: unknown) => true;
 
 type Props = {
-  // biome-ignore lint/complexity/noBannedTypes: @todo UHF-12501
-  setTo: Function;
-  // biome-ignore lint/complexity/noBannedTypes: @todo UHF-12501
-  setFrom: Function;
+  setTo: (date?: string) => void;
+  setFrom: (date?: string) => void;
   from?: string;
   to?: string;
 };

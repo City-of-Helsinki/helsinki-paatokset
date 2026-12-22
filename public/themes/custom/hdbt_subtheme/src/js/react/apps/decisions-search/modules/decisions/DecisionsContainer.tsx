@@ -1,3 +1,4 @@
+import type { estypes } from '@elastic/elasticsearch';
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import useSWRImmutable from 'swr/immutable';
 import usePopState from '@/react/common/hooks/usePopState';
@@ -24,18 +25,11 @@ export const DecisionsContainer = () => {
 
       const results = await response.json();
       return {
-        aggregations: results.responses.reduce(
-          (
-            // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-            acc: Record<string, any>,
-            // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-            res: { aggregations: Record<string, any> },
-          ) => ({
-            // biome-ignore lint/performance/noAccumulatingSpread: @todo UHF-12501
-            ...acc,
-            ...res.aggregations,
-          }),
-          {},
+        // Merge the aggregations of every response into one object.
+        aggregations: Object.fromEntries(
+          results.responses.flatMap((res: { aggregations: Record<string, estypes.AggregationsAggregate> }) =>
+            Object.entries(res.aggregations),
+          ),
         ),
       };
     }
