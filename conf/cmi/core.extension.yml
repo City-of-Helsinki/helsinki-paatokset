@@ -43,6 +43,7 @@ module:
   hdbt_admin_tools: 0
   hdbt_cookie_banner: 0
   health_check: 0
+  helfi_ai: 0
   helfi_api_base: 0
   helfi_azure_fs: 0
   helfi_base_content: 0
@@ -94,6 +95,7 @@ module:
   image_style_quality: 0
   imagecache_external: 0
   imagemagick: 0
+  inline_form_errors: 0
   jquery_ui: 0
   jquery_ui_draggable: 0
   json_field: 0
