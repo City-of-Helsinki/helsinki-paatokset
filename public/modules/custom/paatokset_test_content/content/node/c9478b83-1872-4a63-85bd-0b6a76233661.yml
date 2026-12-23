@@ -204,9 +204,6 @@ default:
   field_record_language_checked:
     -
       value: true
-  field_status_checked:
-    -
-      value: true
   field_top_category_name:
     -
       value: Hallintoasiat
