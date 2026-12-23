@@ -33,7 +33,7 @@ class PathProcessor implements InboundPathProcessorInterface, OutboundPathProces
       ->getId();
 
     try {
-      $pattern = match($langcode) {
+      $pattern = match ($langcode) {
         'fi' => '/paattajat/selaa-paattajia',
         'sv' => '/beslutsfattare/bladra-bland-beslutsfattare',
         // No need to alter the English path here.
@@ -70,7 +70,7 @@ class PathProcessor implements InboundPathProcessorInterface, OutboundPathProces
         }
 
         try {
-          $translated = match($langcode) {
+          $translated = match ($langcode) {
             'fi' => '/paattajat/selaa-paattajia',
             'sv' => '/beslutsfattare/bladra-bland-beslutsfattare',
             // No need to alter the English path here.

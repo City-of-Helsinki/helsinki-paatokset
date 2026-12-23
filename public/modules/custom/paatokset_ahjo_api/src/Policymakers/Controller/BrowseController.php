@@ -197,7 +197,7 @@ class BrowseController extends ControllerBase {
   private function getSearchLink(): string {
     $langcode = $this->languageManager()->getCurrentLanguage()->getId();
 
-    return match($langcode) {
+    return match ($langcode) {
       'fi' => '/fi/paattajat/etsi-paattajia',
       'sv' => '/sv/beslutsfattare/sok-beslutsfattare',
       default => '/en/decisionmakers/search-decision-makers',

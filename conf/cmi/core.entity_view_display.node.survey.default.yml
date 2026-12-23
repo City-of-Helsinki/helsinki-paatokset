@@ -44,6 +44,7 @@ content:
     weight: 0
     region: content
 hidden:
+  ai_summary: true
   changed_at: true
   field_survey_content_pages: true
   field_survey_page_paths: true

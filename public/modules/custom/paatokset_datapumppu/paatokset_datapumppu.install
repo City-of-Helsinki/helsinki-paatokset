@@ -1,0 +1,48 @@
+<?php
+
+/**
+ * @file
+ * Contains installation tasks for paatokset_datapumppu module.
+ */
+
+declare(strict_types=1);
+
+/**
+ * UHF-13547: Install the statement entity type definition.
+ */
+function paatokset_datapumppu_update_11001(): void {
+  $entity_type_id = 'paatokset_statement';
+  $manager = \Drupal::entityDefinitionUpdateManager();
+
+  if ($manager->getEntityType($entity_type_id)) {
+    return;
+  }
+  $entity_type = \Drupal::entityTypeManager()->getDefinition($entity_type_id);
+  $schema = \Drupal::database()->schema();
+
+  // The entity type was added without an update hook. Its tables exist, but
+  // its definition was never installed. Core can't install an entity type
+  // with existing tables, so move the tables aside while installing it, and
+  // replace the new empty tables with them.
+  $tables = array_filter([
+    $entity_type->getBaseTable(),
+    $entity_type->getDataTable(),
+    $entity_type->getRevisionTable(),
+    $entity_type->getRevisionDataTable(),
+  ], static fn (?string $table): bool => $table && $schema->tableExists($table));
+
+  foreach ($tables as $table) {
+    $schema->renameTable($table, "{$table}_uhf13547");
+  }
+
+  try {
+    $manager->installEntityType($entity_type);
+  }
+  finally {
+    // Restore the original tables, whether the installation succeeded or not.
+    foreach ($tables as $table) {
+      $schema->dropTable($table);
+      $schema->renameTable("{$table}_uhf13547", $table);
+    }
+  }
+}

@@ -15,10 +15,10 @@ dependencies:
     - field.field.node.announcement.field_announcement_unit_pages
     - node.type.announcement
   module:
-    - text
+    - text_with_summary
     - user
 _core:
-  default_config_hash: nMvHkMg8mC-D0zCam6S-_t3exdgPnPfH7Tvxc8WpK0c
+  default_config_hash: O6TejJKmkpoTe_ZagrowRvg_5WQTy8CNsKNPkQYNgRE
 id: node.announcement.teaser
 targetEntityType: node
 bundle: announcement
@@ -38,6 +38,7 @@ content:
     weight: 100
     region: content
 hidden:
+  ai_summary: true
   changed_at: true
   field_announcement_all_pages: true
   field_announcement_content_pages: true

@@ -52,6 +52,7 @@ final class YearFilter extends FilterPluginBase {
       '#empty_option' => $this->t('All years', [], ['context' => 'Year filter']),
       '#options' => $options,
       '#default_value' => $this->value,
+      '#validated' => TRUE,
     ];
 
     $cache = new BubbleableMetadata();
@@ -77,8 +78,8 @@ final class YearFilter extends FilterPluginBase {
    */
   public function query(): void {
     $year = is_array($this->value) ? reset($this->value) : $this->value;
-
-    if (empty($year)) {
+    // The preg_match check is mandatory if validated=TRUE is set in valueForm.
+    if (empty($year) || !preg_match('/^\d{4}$/', (string) $year)) {
       return;
     }
 

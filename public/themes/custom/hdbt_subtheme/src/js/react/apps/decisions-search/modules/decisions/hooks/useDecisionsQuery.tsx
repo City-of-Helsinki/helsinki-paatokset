@@ -1,4 +1,3 @@
-// biome-ignore-all lint/suspicious/useIterableCallbackReturn: @todo UHF-12501
 import type { estypes } from '@elastic/elasticsearch';
 import { useAtomValue } from 'jotai';
 import { useMemo } from 'react';
@@ -50,10 +49,12 @@ export const useDecisionsQuery = (customSearchTerm?: string): Record<string, unk
 
     const searchTerm = getSearchTerm();
     if (searchTerm?.toString().length) {
-      getBaseSearchTermQuery(searchTerm, dataFields).forEach((item) => should.push(item));
-      getAdvancedBoostQuery(searchTerm, DecisionIndex.SUBJECT).forEach((item) => should.push(item));
-      [DecisionIndex.DECISION_CONTENT, DecisionIndex.DECISION_MOTION].forEach((field) =>
-        should.push({ constant_score: { filter: { match: { [field]: searchTerm } }, boost: 1.0 } }),
+      should.push(
+        ...getBaseSearchTermQuery(searchTerm, dataFields),
+        ...getAdvancedBoostQuery(searchTerm, DecisionIndex.SUBJECT),
+        ...[DecisionIndex.DECISION_CONTENT, DecisionIndex.DECISION_MOTION].map((field) => ({
+          constant_score: { filter: { match: { [field]: searchTerm } }, boost: 1.0 },
+        })),
       );
     }
 
@@ -90,22 +91,22 @@ export const useDecisionsQuery = (customSearchTerm?: string): Record<string, unk
       filter.push({ terms: { [DecisionIndex.POLICYMAKER_ID]: dmSelection.map((dm: { value: string }) => dm.value) } });
     }
 
-    [Components.BODIES, Components.TRUSTEES].forEach((component) => {
-      const value = submittedState[component];
-      if (typeof value === 'boolean' && value === true) {
-        filter.push(
-          component === Components.BODIES
-            ? {
-                bool: {
-                  must_not: {
-                    terms: { [DecisionIndex.ORG_TYPE]: [OrganizationTypes.TRUSTEE, OrganizationTypes.PUBLIC_OFFICIAL] },
-                  },
-                },
-              }
-            : { term: { [DecisionIndex.ORG_TYPE]: OrganizationTypes.PUBLIC_OFFICIAL } },
-        );
-      }
-    });
+    const orgTypeFilters: estypes.QueryDslQueryContainer[] = [];
+    if (submittedState[Components.BODIES] === true) {
+      orgTypeFilters.push({
+        bool: {
+          must_not: {
+            terms: { [DecisionIndex.ORG_TYPE]: [OrganizationTypes.TRUSTEE, OrganizationTypes.PUBLIC_OFFICIAL] },
+          },
+        },
+      });
+    }
+    if (submittedState[Components.TRUSTEES] === true) {
+      orgTypeFilters.push({ term: { [DecisionIndex.ORG_TYPE]: OrganizationTypes.PUBLIC_OFFICIAL } });
+    }
+    if (orgTypeFilters.length) {
+      filter.push({ bool: { should: orgTypeFilters, minimum_should_match: 1 } });
+    }
 
     const boolQuery: estypes.QueryDslBoolQuery = { filter };
     if (should.length) {
