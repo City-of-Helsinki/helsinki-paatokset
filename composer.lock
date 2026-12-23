@@ -4395,16 +4395,16 @@
         },
         {
             "name": "drupal/hdbt",
-            "version": "6.24.9",
+            "version": "6.24.10",
             "source": {
                 "type": "git",
                 "url": "https://github.com/City-of-Helsinki/drupal-hdbt.git",
-                "reference": "d8f76b74c7756d65d7550b3976e20d8a9ae7f2ff"
+                "reference": "e89bdd9ad1374002ca374fb6f49df2b3c9ccbb61"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/City-of-Helsinki/drupal-hdbt/zipball/d8f76b74c7756d65d7550b3976e20d8a9ae7f2ff",
-                "reference": "d8f76b74c7756d65d7550b3976e20d8a9ae7f2ff",
+                "url": "https://api.github.com/repos/City-of-Helsinki/drupal-hdbt/zipball/e89bdd9ad1374002ca374fb6f49df2b3c9ccbb61",
+                "reference": "e89bdd9ad1374002ca374fb6f49df2b3c9ccbb61",
                 "shasum": ""
             },
             "require": {
@@ -4423,11 +4423,11 @@
                 "Drupal"
             ],
             "support": {
-                "source": "https://github.com/City-of-Helsinki/drupal-hdbt/tree/6.24.9",
+                "source": "https://github.com/City-of-Helsinki/drupal-hdbt/tree/6.24.10",
                 "issues": "https://github.com/City-of-Helsinki/drupal-hdbt/issues"
             },
-            "time": "2026-12-22T19:00:49+00:00",
-            "published-time": "2026-12-22T19:02:01+00:00"
+            "time": "2026-12-23T12:05:54+00:00",
+            "published-time": "2026-12-23T12:16:04+00:00"
         },
         {
             "name": "drupal/hdbt_admin",
@@ -19518,16 +19518,16 @@
         },
         {
             "name": "open-telemetry/sdk",
-            "version": "1.20.0",
+            "version": "1.21.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/opentelemetry-php/sdk.git",
-                "reference": "19eb6221478c2555b2a5642cf6ded826ea997d0d"
+                "reference": "7917b9a3a9f378b24599ee8d7a5288c623f278bb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/opentelemetry-php/sdk/zipball/19eb6221478c2555b2a5642cf6ded826ea997d0d",
-                "reference": "19eb6221478c2555b2a5642cf6ded826ea997d0d",
+                "url": "https://api.github.com/repos/opentelemetry-php/sdk/zipball/7917b9a3a9f378b24599ee8d7a5288c623f278bb",
+                "reference": "7917b9a3a9f378b24599ee8d7a5288c623f278bb",
                 "shasum": ""
             },
             "require": {
@@ -19575,7 +19575,7 @@
                     ]
                 },
                 "branch-alias": {
-                    "dev-main": "1.20.x-dev"
+                    "dev-main": "1.21.x-dev"
                 }
             },
             "autoload": {
@@ -19615,8 +19615,8 @@
                 "issues": "https://github.com/open-telemetry/opentelemetry-php/issues",
                 "source": "https://github.com/open-telemetry/opentelemetry-php"
             },
-            "time": "2026-12-17T22:27:21+00:00",
-            "published-time": "2026-12-17T22:41:48+00:00"
+            "time": "2026-12-20T10:24:49+00:00",
+            "published-time": "2026-12-20T10:26:50+00:00"
         },
         {
             "name": "open-telemetry/sem-conv",
