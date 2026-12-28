@@ -94,11 +94,6 @@ class AhjoQueueWorkerBase extends QueueWorkerBase {
 
     $status = $this->ahjoProxy->migrateSingleEntity($data['id'], $entity);
 
-    // This checks the meeting node, so it must run after the migration.
-    if ($data['id'] === 'meetings') {
-      $this->ahjoProxy->invalidateAgendaItemsCache($entity);
-    }
-
     if ($status !== 1) {
       // Check if item should be moved to retry or error queue.
       if ($this->moveToErrorQueue($data)) {

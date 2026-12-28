@@ -7,14 +7,11 @@ namespace Drupal\Tests\paatokset_ahjo_api\Kernel\Queue;
 use Drupal\ahjo_queue_worker_test\Plugin\QueueWorker\DummyWorker;
 use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Queue\SuspendQueueException;
-use Drupal\node\NodeInterface;
 use Drupal\paatokset_ahjo_api\Queue\AhjoQueue;
 use Drupal\paatokset_ahjo_api\Queue\AhjoQueueManager;
 use Drupal\paatokset_ahjo_proxy\AhjoProxy;
 use Drupal\Tests\helfi_api_base\Traits\ApiTestTrait;
-use Drupal\Tests\node\Traits\NodeCreationTrait;
 use Drupal\Tests\paatokset_ahjo_api\Kernel\AhjoEntityKernelTestBase;
-use Drupal\Tests\user\Traits\UserCreationTrait;
 use GuzzleHttp\Psr7\Response as GuzzleResponse;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -37,9 +34,7 @@ use Prophecy\Prophecy\ObjectProphecy;
 class AhjoQueueWorkerTest extends AhjoEntityKernelTestBase {
 
   use ApiTestTrait;
-  use NodeCreationTrait;
   use ProphecyTrait;
-  use UserCreationTrait;
 
   /**
    * {@inheritdoc}
@@ -284,19 +279,6 @@ class AhjoQueueWorkerTest extends AhjoEntityKernelTestBase {
       new GuzzleResponse(500),
     ]));
 
-    // A published meeting is required to invalidate its agenda item caches.
-    $this->setUpCurrentUser(permissions: ['access content']);
-    $this->createNode([
-      'type' => 'meeting',
-      'status' => NodeInterface::PUBLISHED,
-      'field_meeting_id' => '123',
-      'field_meeting_agenda_published' => 1,
-      'field_meeting_minutes_published' => 0,
-      'field_meeting_agenda' => [
-        '{"PDF": {"NativeId": "456"}}',
-      ],
-    ]);
-
     // Process a meeting item through the queue worker. The migration is
     // expected to fail in the test environment, so the worker throws to return
     // the item to the queue, but only after the caches have been invalidated.
@@ -323,10 +305,6 @@ class AhjoQueueWorkerTest extends AhjoEntityKernelTestBase {
       // Proxy URLs.
       "ahjo-proxy-https_paatokset_hel_fi_ahjo_proxy_meetings_123",
       "ahjo-proxy-https_paatokset_hel_fi_ahjo_proxy_meetings_single_123",
-      // API agenda item URL.
-      "ahjo-proxy-https_ahjo_hel_fi_9802_ahjorest_v1_meetings_123_agendaitems_456",
-      // Proxy agenda item URL.
-      "ahjo-proxy-https_paatokset_hel_fi_ahjo_proxy_agenda_item_123_456",
     ];
     sort($cleared_keys);
     sort($expected_keys);
@@ -349,9 +327,8 @@ class AhjoQueueWorkerTest extends AhjoEntityKernelTestBase {
       ->willReturn($migrationReturnCode);
 
     // Cache invalidation was moved into the queue worker and runs for every
-    // processed item. Both methods return void, so no return value is stubbed.
+    // processed item. It returns void, so no return value is stubbed.
     $ahjoProxy->invalidateCacheForProxy(Argument::any(), Argument::any());
-    $ahjoProxy->invalidateAgendaItemsCache(Argument::any());
 
     return $ahjoProxy;
   }
