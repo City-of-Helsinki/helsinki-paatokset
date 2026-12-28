@@ -55,8 +55,7 @@ process:
     plugin: default_value
     default_value: plain_text
   field_decision_motion_parsed/value:
-    plugin: callback
-    callable: _paatokset_ahjo_api_parse_decision_motion
+    plugin: ahjo_decision_content
     source: motion
   field_decision_motion_parsed/format:
     plugin: default_value
