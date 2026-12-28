@@ -12,7 +12,6 @@ do
   drush queue:run 'Drupal\paatokset_ahjo_api\Plugin\QueueWorker\DecisionRemovedQueueWorker' --time-limit=240
   echo "Importing motions for updated meetings: $(date)"
   drush queue:run ahjo_api_motion_queue --time-limit=240 -v
-  drush ahjo-proxy:parse-decision-content --limit=100 -v
   if [ ${APP_ENV} = 'production' ] || [ ${APP_ENV} = 'staging' ]; then
     echo "Updating decision and motion data: $(date)"
     drush ahjo-proxy:update-decisions -v
