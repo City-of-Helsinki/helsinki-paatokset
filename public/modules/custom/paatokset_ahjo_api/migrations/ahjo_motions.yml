@@ -22,8 +22,7 @@ process:
     default_value: decision
   langcode: language
   title:
-    plugin: callback
-    callable: _paatokset_ahjo_api_truncate_value
+    plugin: ahjo_truncate
     source: title
   field_full_title: title
   field_is_decision:

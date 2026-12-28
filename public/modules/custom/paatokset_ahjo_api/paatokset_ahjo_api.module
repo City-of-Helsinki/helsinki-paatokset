@@ -7,7 +7,6 @@
 
 declare(strict_types=1);
 
-use Drupal\Component\Utility\Unicode;
 use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
@@ -267,21 +266,6 @@ function _paatokset_ahjo_api_lookup_policymaker_nid(string $decisionmaker_id): ?
   }
 
   return array_first($ids);
-}
-
-/**
- * Truncate text value.
- *
- * @param string $value
- *   The value to work with.
- * @param int $length
- *   Max length of string.
- *
- * @return string
- *   Truncated value.
- */
-function _paatokset_ahjo_api_truncate_value(string $value, int $length = 255): string {
-  return Unicode::truncate($value, $length, TRUE, TRUE);
 }
 
 /**
