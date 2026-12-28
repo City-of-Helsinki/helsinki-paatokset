@@ -4,73 +4,18 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\paatokset_ahjo_api\Kernel\Migrate;
 
-use Drupal\Core\Config\ConfigFactoryInterface;
-use Drupal\helfi_api_base\Environment\EnvironmentEnum;
-use Drupal\helfi_api_base\Environment\EnvironmentResolverInterface;
-use Drupal\helfi_api_base\Environment\Project;
-use Drupal\paatokset_ahjo_api\AhjoProxy\AhjoProxyClient;
-use Drupal\paatokset_ahjo_api\AhjoProxy\AhjoProxyClientInterface;
-use Drupal\Tests\helfi_api_base\Traits\ApiTestTrait;
-use Drupal\Tests\helfi_api_base\Traits\EnvironmentResolverTrait;
-use Drupal\Tests\migrate\Kernel\MigrateSourceTestBase;
-use GuzzleHttp\Psr7\Response;
-use PHPUnit\Framework\Attributes\DataProvider;
+use Drupal\paatokset_ahjo_api\Plugin\migrate\source\AhjoDecisionmakerSource;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunClassInSeparateProcess;
 
 /**
  * Tests migrate source plugin.
- *
- * @covers \Drupal\paatokset_ahjo_api\Plugin\migrate\source\AhjoDecisionmakerSource
  */
-class AhjoDecisionmakerSourcePluginTest extends MigrateSourceTestBase {
-
-  use ApiTestTrait;
-  use EnvironmentResolverTrait;
-
-  /**
-   * {@inheritdoc}
-   */
-  protected static $modules = [
-    'paatokset_ahjo_api',
-    'helfi_api_base',
-    'json_field',
-    'path_alias',
-    'pathauto',
-    'token',
-    'diff',
-  ];
-
-  /**
-   * {@inheritDoc}
-   */
-  protected function setUp(): void {
-    parent::setUp();
-
-    // Replace environment resolver.
-    $environmentResolver = $this->getEnvironmentResolver(
-      Project::PAATOKSET,
-      EnvironmentEnum::Test->value
-    );
-
-    $this->container->set(EnvironmentResolverInterface::class, $environmentResolver);
-  }
-
-  /**
-   * {@inheritDoc}
-   */
-  #[DataProvider('providerSource')]
-  public function testSource(array $source_data, array $expected_data, $expected_count = -1, array $configuration = [], $high_water = NULL): void {
-    // Setup api responses.
-    $this->container->set(AhjoProxyClientInterface::class, new AhjoProxyClient(
-      $this->createMockHttpClient(
-        array_map(static fn (string $body) => new Response(body: $body), $source_data['api'] ?? [])
-      ),
-      $this->container->get(EnvironmentResolverInterface::class),
-      $this->container->get(ConfigFactoryInterface::class),
-      $this->container->get('logger.channel.paatokset_ahjo_api'),
-    ));
-
-    parent::testSource($source_data, $expected_data, $expected_count, $configuration, $high_water);
-  }
+#[CoversClass(AhjoDecisionmakerSource::class)]
+#[Group('paatokset_ahjo_api')]
+#[RunClassInSeparateProcess]
+class AhjoDecisionmakerSourcePluginTest extends AhjoMigrateSourceTestBase {
 
   /**
    * Data provider for the test.
@@ -103,8 +48,8 @@ class AhjoDecisionmakerSourcePluginTest extends MigrateSourceTestBase {
         [
           'api' => [
             // getOrganization for 02900.
-            file_get_contents(__DIR__ . '/../../../fixtures/organizations-02900.json'),
-            file_get_contents(__DIR__ . '/../../../fixtures/organizations-02900.json'),
+            self::fixture('organizations-02900.json'),
+            self::fixture('organizations-02900.json'),
           ],
         ],
         // Expected data.
@@ -138,7 +83,7 @@ class AhjoDecisionmakerSourcePluginTest extends MigrateSourceTestBase {
         [
           'api' => [
             // getDecisionmakers for fi.
-            file_get_contents(__DIR__ . '/../../../fixtures/decisionmakers.json'),
+            self::fixture('decisionmakers.json'),
             // getDecisionmakers for sv.
             '{"decisionMakers": []}',
           ],

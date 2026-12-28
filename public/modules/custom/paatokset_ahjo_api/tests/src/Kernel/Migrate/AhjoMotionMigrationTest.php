@@ -4,32 +4,22 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\paatokset_ahjo_api\Kernel\Migrate;
 
-use Drupal\field\Entity\FieldConfig;
-use Drupal\field\Entity\FieldStorageConfig;
-use Drupal\language\Entity\ConfigurableLanguage;
 use Drupal\migrate\Plugin\MigrationInterface;
-use Drupal\node\NodeInterface;
-use Drupal\paatokset_ahjo_api\AhjoProxy\AhjoProxyClientInterface;
-use Drupal\paatokset_ahjo_api\AhjoProxy\AhjoProxyException;
-use Drupal\paatokset_ahjo_api\AhjoProxy\DTO\AhjoAgendaItem;
-use Drupal\paatokset_ahjo_api\Drush\Commands\DTO\MigrateSettings;
-use Drupal\paatokset_ahjo_api\Queue\AhjoMigrationDriver;
-use Drupal\Tests\node\Traits\NodeCreationTrait;
-use Drupal\Tests\paatokset_ahjo_api\Kernel\AhjoEntityKernelTestBase;
+use Drupal\paatokset_ahjo_api\Plugin\migrate\source\AhjoMotionSource;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
-use Prophecy\Argument;
-use Prophecy\PhpUnit\ProphecyTrait;
+use PHPUnit\Framework\Attributes\TestWith;
+use Prophecy\Prophecy\ObjectProphecy;
 
 /**
- * Tests the `ahjo_motions` migration and its source plugin.
+ * Tests the `ahjo_api_motions` source plugin.
  */
+#[CoversClass(AhjoMotionSource::class)]
 #[Group('paatokset_ahjo_api')]
 #[RunTestsInSeparateProcesses]
-class AhjoMotionMigrationTest extends AhjoEntityKernelTestBase {
-
-  use NodeCreationTrait;
-  use ProphecyTrait;
+class AhjoMotionMigrationTest extends AhjoMigrateSourceTestBase {
 
   private const string MEETING_ID = 'U540202024';
 
@@ -37,22 +27,17 @@ class AhjoMotionMigrationTest extends AhjoEntityKernelTestBase {
    * {@inheritdoc}
    */
   protected static $modules = [
-    'language',
+    'paatokset_policymakers',
+    'system',
+    'user',
+    'options',
+    'node',
+    'file',
+    'text',
+    'filter',
+    'field',
+    'datetime',
   ];
-
-  /**
-   * API responses keyed by native ID. NULL means that the request fails.
-   *
-   * @var array<string, \stdClass|null>
-   */
-  private array $responses = [];
-
-  /**
-   * Native IDs that were requested from the API.
-   *
-   * @var string[]
-   */
-  private array $requests = [];
 
   /**
    * {@inheritdoc}
@@ -60,341 +45,309 @@ class AhjoMotionMigrationTest extends AhjoEntityKernelTestBase {
   protected function setUp(): void {
     parent::setUp();
 
-    ConfigurableLanguage::createFromLangcode('fi')->save();
-    ConfigurableLanguage::createFromLangcode('sv')->save();
+    $this->installNodeConfig();
+    $this->installConfig('system');
+    $this->installEntitySchema('ahjo_case');
+  }
 
-    // These fields exist only in the site configuration.
-    $fields = [
-      'field_decision_motion_parsed' => 'text_long',
-      'field_decision_history_pdf' => 'json_native',
+  /**
+   * Tests that the source defines all fields used by the migration.
+   */
+  public function testMigration(): void {
+    $this->assertMigrationSourceFields('ahjo_motions');
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[DataProvider('providerSource')]
+  public function testSource(array $source_data, array $expected_data, $expected_count = -1, array $configuration = [], $high_water = NULL): void {
+    parent::testSource($source_data, $expected_data, $expected_count, $configuration, $high_water);
+
+    // The source is not countable, so the parent does not notice missing rows.
+    // Use a new instance, because the source can be iterated only once. The
+    // responses were already consumed, so they must be mocked again.
+    parent::setUpSource($source_data);
+    $this->assertInstanceOf(ObjectProphecy::class, $this->migration);
+    $migration = $this->migration->reveal();
+    $this->assertInstanceOf(MigrationInterface::class, $migration);
+    $plugin = $this->container
+      ->get('plugin.manager.migrate.source')
+      ->createInstance('ahjo_api_motions', $configuration, $migration);
+    $this->assertInstanceOf(AhjoMotionSource::class, $plugin);
+    $this->assertCount(count($expected_data), iterator_to_array($plugin, FALSE));
+  }
+
+  /**
+   * Data provider for the test.
+   *
+   * @return array<string, array<int, mixed>>
+   *   Test cases.
+   */
+  public static function providerSource(): array {
+    $idlist = ['idlist' => [self::MEETING_ID]];
+    $complete = self::item('{A}', '{SA}', [
+      'Attachments' => [(object) ['Title' => 'First'], (object) ['Title' => 'Second']],
+      'DecisionHistoryHTML' => '<p>History</p>',
+      'DecisionHistoryPDF' => (object) ['NativeId' => '{H}'],
+    ]);
+    $incomplete = self::item('{A}', NULL, ['HTML' => '<p>Content</p>'], ['Issued' => NULL]);
+    $empty = self::item('{EMPTY}', '{SEMPTY}', ['HTML' => NULL]);
+    $motion = self::item('{A}', '{SA}');
+    $sameCase = [
+      $motion,
+      self::item('{B}', '{SB}', ['AgendaPoint' => '4']),
+      self::item('{C}', '{SC}', pdf: ['Language' => 'sv']),
     ];
-    foreach ($fields as $name => $type) {
-      FieldStorageConfig::create([
-        'entity_type' => 'node',
-        'field_name' => $name,
-        'type' => $type,
-      ])->save();
-      FieldConfig::create([
-        'entity_type' => 'node',
-        'bundle' => 'decision',
-        'field_name' => $name,
-      ])->save();
-    }
+    $motions = [
+      self::item('{UNPUBLISHED}', '{S1}'),
+      self::item('{B}', '{S2}'),
+      self::item('{C}', '{S3}'),
+    ];
 
-    $test = $this;
-    $client = $this->prophesize(AhjoProxyClientInterface::class);
-    $client->getAgendaItem(Argument::cetera())->will(static function (array $args) use ($test): AhjoAgendaItem {
-      [, , $nativeId] = $args;
-      $test->requests[] = $nativeId;
+    return [
+      'all fields' => [
+        [
+          'meetings' => [self::meeting([$complete])],
+          'api' => [json_encode($complete)],
+        ],
+        [
+          [
+            'native_id' => '{A}',
+            'series_id' => '{SA}',
+            'nid' => NULL,
+            'title' => 'Test motion',
+            'language' => 'fi',
+            'motion' => $complete->HTML,
+            'record' => json_encode((array) $complete->PDF + [
+              'AgendaPoint' => '3',
+              'MeetingID' => self::MEETING_ID,
+            ]),
+            'attachments' => ['{"Title":"First"}', '{"Title":"Second"}'],
+            'decision_history' => '<p>History</p>',
+            'decision_history_pdf' => '{"NativeId":"{H}"}',
+            'case_id' => 'HEL-2020-008126',
+            'classification_code' => '00 01 06',
+            // Converted from Europe/Helsinki to UTC.
+            'decision_date' => '2020-08-28T07:00:00',
+            'meeting_id' => self::MEETING_ID,
+            'meeting_date' => '2020-09-01T12:30:00',
+            'meeting_number' => 24,
+            'organization_id' => 'U540',
+            'organization_name' => 'Kaupunkiympäristölautakunta',
+            // Must match the ID generated for decisions and translations.
+            'unique_id' => 'HEL-2020-008126-U540202024-0-3-U540',
+          ],
+        ],
+        -1,
+        $idlist,
+      ],
+      'missing values' => [
+        [
+          'meetings' => [self::meeting([$incomplete])],
+          'api' => [json_encode($incomplete)],
+        ],
+        [
+          [
+            'native_id' => '{A}',
+            'series_id' => NULL,
+            'case_id' => NULL,
+            'decision_date' => '2020-09-01T12:30:00',
+            'decision_history_pdf' => NULL,
+            'unique_id' => '0-U540202024-0-3-U540',
+          ],
+        ],
+        -1,
+        $idlist,
+      ],
+      'agenda item filters' => [
+        [
+          'meetings' => [
+            self::meeting([
+              self::item('{EN}', '{SEN}', pdf: ['Language' => 'en']),
+              $empty,
+              (object) ['AgendaItem' => 'No document', 'PDF' => NULL],
+              $motion,
+            ]),
+            self::meeting([self::item('{M}', '{SM}')], [
+              'field_meeting_id' => 'MINUTES',
+              'field_meeting_minutes_published' => 1,
+            ]),
+          ],
+          // Other items must not be requested.
+          'api' => array_map(json_encode(...), [$empty, $motion]),
+        ],
+        [['native_id' => '{A}']],
+        -1,
+        ['idlist' => [self::MEETING_ID, 'MINUTES']],
+      ],
+      'same case' => [
+        [
+          'meetings' => [self::meeting($sameCase)],
+          'api' => array_map(json_encode(...), $sameCase),
+        ],
+        [
+          ['native_id' => '{A}', 'language' => 'fi', 'unique_id' => 'HEL-2020-008126-U540202024-0-3-U540'],
+          ['native_id' => '{B}', 'language' => 'fi', 'unique_id' => 'HEL-2020-008126-U540202024-0-4-U540'],
+          // Translations have the same unique ID.
+          ['native_id' => '{C}', 'language' => 'sv', 'unique_id' => 'HEL-2020-008126-U540202024-0-3-U540'],
+        ],
+        -1,
+        $idlist,
+      ],
+      'existing nodes' => [
+        [
+          'decisions' => [
+            self::decision(1, '{UNPUBLISHED}', '{S1}', ['status' => 0]),
+            self::decision(2, '{OLD VERSION}', '{S2}'),
+            self::decision(3, '{UNPUBLISHED VERSION}', '{S3}', ['status' => 0]),
+            self::decision(5, '{DECISION}', '{S5}', ['field_is_decision' => 1]),
+          ],
+          'meetings' => [
+            self::meeting([
+              ...$motions,
+              self::item('{DECISION}', '{S5}'),
+            ]),
+          ],
+          // Decisions must not be requested.
+          'api' => array_map(json_encode(...), $motions),
+        ],
+        [
+          ['native_id' => '{UNPUBLISHED}', 'nid' => 1],
+          ['native_id' => '{B}', 'nid' => 2],
+          ['native_id' => '{C}', 'nid' => NULL],
+        ],
+        -1,
+        $idlist,
+      ],
+      'default dates' => [
+        [
+          'meetings' => self::meetingsByDate(),
+          'api' => [json_encode(self::item('{NEW}', '{SNEW}'))],
+        ],
+        [['native_id' => '{NEW}']],
+      ],
+      'date search' => [
+        [
+          'meetings' => self::meetingsByDate(),
+          'api' => [json_encode(self::item('{OLD}', '{SOLD}'))],
+        ],
+        [['native_id' => '{OLD}']],
+        -1,
+        ['after' => '2020-01-01', 'before' => '2021-01-01'],
+      ],
+    ];
+  }
 
-      if (empty($test->responses[$nativeId])) {
-        throw new AhjoProxyException('test error');
+  /**
+   * Tests that other motions are returned before failing the migration.
+   *
+   * @param string[] $errors
+   *   Native IDs of motions that cannot be fetched.
+   * @param string[] $expected
+   *   Native IDs of returned rows.
+   */
+  #[TestWith([['{B}'], ['{A}', '{C}']])]
+  #[TestWith([['{A}', '{B}', '{C}'], []])]
+  public function testFailedRequests(array $errors, array $expected): void {
+    $items = [
+      self::item('{A}', '{SA}'),
+      self::item('{B}', '{SB}'),
+      self::item('{C}', '{SC}'),
+    ];
+    $this->setUpSource([
+      'meetings' => [self::meeting($items)],
+      // The client throws an exception if the response is not valid JSON.
+      'api' => array_map(
+        static fn (\stdClass $item) => in_array($item->PDF->NativeId, $errors, TRUE) ? 'error' : json_encode($item),
+        $items,
+      ),
+    ]);
+
+    $plugin = $this->getPlugin(['idlist' => [self::MEETING_ID]]);
+    $this->assertInstanceOf(AhjoMotionSource::class, $plugin);
+
+    $rows = [];
+    $exception = NULL;
+    try {
+      foreach ($plugin as $row) {
+        $rows[] = $row->getSourceProperty('native_id');
       }
-
-      return AhjoAgendaItem::fromAhjoObject($test->responses[$nativeId]);
-    });
-    $this->container->set(AhjoProxyClientInterface::class, $client->reveal());
-  }
-
-  /**
-   * Tests that all motion fields are imported.
-   */
-  public function testMotionIsImported(): void {
-    $item = $this->createItem('{A}', '{SA}');
-    $item->Attachments = [(object) ['Title' => 'First'], (object) ['Title' => 'Second']];
-    $item->DecisionHistoryHTML = '<p>History</p>';
-    $item->DecisionHistoryPDF = (object) ['NativeId' => '{H}'];
-    $this->createMeeting([$item]);
-
-    $this->assertSame(MigrationInterface::RESULT_COMPLETED, $this->import());
-
-    $motion = $this->loadMotion('{A}');
-    $expected = [
-      'title' => 'Test motion',
-      'langcode' => 'fi',
-      'status' => '1',
-      'field_full_title' => 'Test motion',
-      'field_is_decision' => '0',
-      'field_outdated_document' => '1',
-      'field_record_language_checked' => '1',
-      'field_decision_series_id' => '{SA}',
-      // Must match the ID generated for decisions and translations.
-      'field_unique_id' => 'HEL-2020-008126-U540202024-0-3-U540',
-      'field_diary_number' => 'HEL-2020-008126',
-      'field_classification_code' => '00 01 06',
-      'field_top_category_name' => 'Hallintoasiat',
-      'field_decision_history' => '<p>History</p>',
-      // Converted from Europe/Helsinki to UTC.
-      'field_decision_date' => '2020-08-28T07:00:00',
-      'field_meeting_id' => self::MEETING_ID,
-      'field_meeting_date' => '2020-09-01T12:30:00',
-      'field_meeting_sequence_number' => '24',
-      'field_policymaker_id' => 'U540',
-      'field_dm_org_name' => 'Kaupunkiympäristölautakunta',
-    ];
-    foreach ($expected as $field => $value) {
-      $this->assertEquals($value, $motion->get($field)->value, $field);
+    }
+    catch (\RuntimeException $exception) {
     }
 
-    $this->assertSame($item->HTML, $motion->get('field_decision_motion')->value);
-    $this->assertNotEmpty($motion->get('field_decision_motion_parsed')->value);
-    $this->assertEquals(['NativeId' => '{H}'], json_decode($motion->get('field_decision_history_pdf')->value, TRUE));
-
-    $attachments = array_column($motion->get('field_decision_attachments')->getValue(), 'value');
-    $this->assertSame(['First', 'Second'], array_map(static fn (string $json) => json_decode($json)->Title, $attachments));
-
-    $record = json_decode($motion->get('field_decision_record')->value, TRUE);
-    $this->assertSame('https://example.com/a.pdf', $record['FileURI']);
-    $this->assertSame('3', $record['AgendaPoint']);
-    $this->assertSame(self::MEETING_ID, $record['MeetingID']);
+    $this->assertSame($expected, $rows);
+    $this->assertSame('Failed to fetch motions: ' . implode(', ', $errors), $exception?->getMessage());
   }
 
   /**
-   * Tests motions that have only the minimum amount of data.
-   */
-  public function testMissingValues(): void {
-    $item = $this->createItem('{A}', NULL);
-    $item->HTML = '<p>Content</p>';
-    $item->PDF->Issued = NULL;
-    // Series ID and case are missing from this too. Must not be mixed up.
-    $other = clone $item;
-    $other->PDF = (object) (['NativeId' => '{B}'] + (array) $item->PDF);
-    $this->responses['{B}'] = $other;
-    $this->createMeeting([$item, $other]);
-
-    $this->assertSame(MigrationInterface::RESULT_COMPLETED, $this->import());
-    $this->assertCount(2, $this->loadMotions());
-
-    $motion = $this->loadMotion('{A}');
-    $this->assertSame('0-U540202024-0-3-U540', $motion->get('field_unique_id')->value);
-    $this->assertSame('2020-09-01T12:30:00', $motion->get('field_decision_date')->value);
-    $this->assertTrue($motion->get('field_decision_history_pdf')->isEmpty());
-  }
-
-  /**
-   * Tests which agenda items are imported.
-   */
-  public function testAgendaItemFilters(): void {
-    $english = $this->createItem('{EN}', '{SEN}');
-    $english->PDF->Language = 'en';
-    $empty = $this->createItem('{EMPTY}', '{SEMPTY}');
-    $empty->HTML = NULL;
-
-    $this->createMeeting([
-      $english,
-      $empty,
-      (object) ['AgendaItem' => 'No document', 'PDF' => NULL],
-      $this->createItem('{A}', '{SA}'),
-    ]);
-    $this->createMeeting([$this->createItem('{M}', '{SM}')], [
-      'field_meeting_id' => 'MINUTES',
-      'field_meeting_minutes_published' => 1,
-    ]);
-
-    // Motions without content cannot be fixed by trying again.
-    $this->assertSame(MigrationInterface::RESULT_COMPLETED, $this->import([self::MEETING_ID, 'MINUTES']));
-    $this->assertSame(['{EMPTY}', '{A}'], $this->requests);
-    $this->assertCount(1, $this->loadMotions());
-  }
-
-  /**
-   * Tests that meetings are searched by date if IDs are not given.
-   */
-  public function testDateSearch(): void {
-    $this->createMeeting([$this->createItem('{OLD}', '{SOLD}')]);
-    $this->createMeeting([$this->createItem('{NEW}', '{SNEW}')], [
-      'field_meeting_id' => 'NEW',
-      'field_meeting_date' => (new \DateTimeImmutable('+1 day'))->format('Y-m-d\TH:i:s'),
-    ]);
-
-    $driver = $this->container->get(AhjoMigrationDriver::class);
-    $driver->import(new MigrateSettings(before: 'now'), 'ahjo_motions');
-    $this->assertSame([], $this->requests);
-
-    $driver->import(new MigrateSettings(), 'ahjo_motions');
-    $this->assertSame(['{NEW}'], $this->requests);
-
-    $driver->import(new MigrateSettings(after: '2020-01-01', before: '2021-01-01'), 'ahjo_motions');
-    $this->assertSame(['{NEW}', '{OLD}'], $this->requests);
-  }
-
-  /**
-   * Tests that a failed request does not prevent importing other motions.
-   */
-  public function testPartialFailure(): void {
-    $this->createMeeting([
-      $this->createItem('{A}', '{SA}'),
-      $this->createItem('{B}', '{SB}'),
-      $this->createItem('{C}', '{SC}'),
-    ]);
-
-    $response = $this->responses['{B}'];
-    $this->responses['{B}'] = NULL;
-
-    // The migration must fail, so the queue tries again.
-    $this->assertSame(MigrationInterface::RESULT_FAILED, $this->import());
-    $this->assertCount(2, $this->loadMotions());
-    $this->loadMotion('{A}');
-    $this->loadMotion('{C}');
-
-    $this->responses['{B}'] = $response;
-    $this->assertSame(MigrationInterface::RESULT_COMPLETED, $this->import());
-    $this->assertCount(3, $this->loadMotions());
-  }
-
-  /**
-   * Tests that the migration fails if nothing could be fetched.
-   */
-  public function testCompleteFailure(): void {
-    $this->createMeeting([$this->createItem('{A}', '{SA}')]);
-    $this->responses = [];
-
-    $this->assertSame(MigrationInterface::RESULT_FAILED, $this->import());
-    $this->assertCount(0, $this->loadMotions());
-  }
-
-  /**
-   * Tests that only changed motions are saved again.
-   */
-  public function testMotionIsUpdated(): void {
-    $item = $this->createItem('{A}', '{SA}');
-    $meeting = $this->createMeeting([$item]);
-    $this->import();
-
-    // Detect saves by changing a value that the migration would overwrite.
-    $motion = $this->loadMotion('{A}');
-    $motion->set('field_dm_org_name', 'changed')->save();
-
-    $this->import();
-    $this->assertSame('changed', $this->loadMotion('{A}')->get('field_dm_org_name')->value);
-
-    $item->AgendaItem = 'New title';
-    $this->import();
-    $this->assertSame('New title', $this->loadMotion('{A}')->label());
-
-    // New version of the document has the same series ID.
-    $version = $this->createItem('{A2}', '{SA}');
-    $meeting->set('field_meeting_agenda', [json_encode($version)])->save();
-    $this->import();
-    $this->assertCount(1, $this->loadMotions());
-    $this->assertEquals($motion->id(), $this->loadMotion('{A2}')->id());
-  }
-
-  /**
-   * Tests that unpublished motions are updated but not published.
-   */
-  public function testUnpublishedMotion(): void {
-    $item = $this->createItem('{A}', '{SA}');
-    $this->createMeeting([$item]);
-    $this->import();
-    $this->loadMotion('{A}')->setUnpublished()->save();
-
-    $item->AgendaItem = 'New title';
-    $this->import();
-
-    $this->assertCount(1, $this->loadMotions());
-    $this->assertSame('New title', $this->loadMotion('{A}')->label());
-    $this->assertFalse($this->loadMotion('{A}')->isPublished());
-  }
-
-  /**
-   * Tests that motions of the same case are separate nodes.
+   * {@inheritdoc}
    *
-   * Translations are also separate nodes, but they have the same unique ID.
+   * @param array<string, mixed> $source_data
+   *   Source data with the following optional keys:
+   *   - decisions: Values of existing decision nodes.
+   *   - meetings: Values of meeting nodes.
+   *   - api: Response bodies in the order they are requested.
    */
-  public function testSameCase(): void {
-    $another = $this->createItem('{B}', '{SB}');
-    $another->AgendaPoint = '4';
-    $translation = $this->createItem('{C}', '{SC}');
-    $translation->PDF->Language = 'sv';
-    $this->createMeeting([$this->createItem('{A}', '{SA}'), $another, $translation]);
+  protected function setUpSource(array $source_data): void {
+    parent::setUpSource($source_data);
 
-    $this->import();
-
-    $this->assertCount(3, $this->loadMotions());
-    $uniqueId = $this->loadMotion('{A}')->get('field_unique_id')->value;
-    $this->assertNotSame($uniqueId, $this->loadMotion('{B}')->get('field_unique_id')->value);
-    $this->assertSame($uniqueId, $this->loadMotion('{C}')->get('field_unique_id')->value);
-    $this->assertSame('sv', $this->loadMotion('{C}')->language()->getId());
-    $this->assertSame('Förvaltningsärenden', $this->loadMotion('{C}')->get('field_top_category_name')->value);
+    $this->createEntities('node', [
+      ...$source_data['decisions'] ?? [],
+      ...$source_data['meetings'] ?? [],
+    ]);
   }
 
   /**
-   * Tests that decisions are not overwritten.
-   */
-  public function testDecisionIsNotOverwritten(): void {
-    $item = $this->createItem('{A}', '{SA}');
-    $this->createMeeting([$item]);
-    $this->import();
-
-    $decision = $this->loadMotion('{A}');
-    $decision->set('field_is_decision', 1)->set('title', 'Decision')->save();
-    $this->requests = [];
-    $item->AgendaItem = 'New title';
-
-    $this->assertSame(MigrationInterface::RESULT_COMPLETED, $this->import());
-    $this->assertSame([], $this->requests);
-
-    // The decision can be published with a new document.
-    $decision
-      ->set('field_decision_native_id', '{D}')
-      ->set('field_decision_series_id', '{SD}')
-      ->save();
-
-    $this->assertSame(MigrationInterface::RESULT_COMPLETED, $this->import());
-    $this->assertSame([], $this->requests);
-    $this->assertCount(1, $this->loadMotions());
-    $this->assertSame('Decision', $this->loadMotion('{D}')->label());
-  }
-
-  /**
-   * Runs the migration.
+   * Gets an agenda item. The API returns the same data as the agenda.
    *
-   * @param string[] $meetings
-   *   Meeting IDs.
+   * @param string $nativeId
+   *   Native ID.
+   * @param string|null $seriesId
+   *   Version series ID.
+   * @param array<string, mixed> $values
+   *   Overridden values.
+   * @param array<string, mixed> $pdf
+   *   Overridden document values.
    */
-  private function import(array $meetings = [self::MEETING_ID]): int {
-    return $this->container
-      ->get(AhjoMigrationDriver::class)
-      ->import(new MigrateSettings(idlist: $meetings), 'ahjo_motions');
-  }
-
-  /**
-   * Creates an agenda item and registers it as an API response.
-   */
-  private function createItem(string $nativeId, ?string $seriesId): \stdClass {
-    return $this->responses[$nativeId] = (object) [
+  private static function item(string $nativeId, ?string $seriesId, array $values = [], array $pdf = []): \stdClass {
+    return (object) ($values + [
       'AgendaPoint' => '3',
       'Section' => NULL,
       'AgendaItem' => 'Test motion',
       'CaseIDLabel' => NULL,
-      'PDF' => (object) [
+      'PDF' => (object) ($pdf + [
         'NativeId' => $nativeId,
         'VersionSeriesId' => $seriesId,
         'Type' => 'esitys',
         'FileURI' => 'https://example.com/a.pdf',
         'Language' => 'fi',
         'Issued' => '2020-08-28T10:00:00.000',
-      ],
+      ]),
       'HTML' => file_get_contents(__DIR__ . '/../../../fixtures/meeting.html'),
       'Attachments' => [],
       'DecisionHistoryPDF' => (object) ['NativeId' => NULL],
       'DecisionHistoryHTML' => '',
-    ];
+    ]);
   }
 
   /**
-   * Creates a meeting that has not been held yet.
+   * Gets node values for a meeting that has not been held yet.
    *
    * @param \stdClass[] $agenda
    *   Agenda items.
    * @param array<string, mixed> $values
-   *   Field values.
+   *   Overridden values.
+   *
+   * @return array<string, mixed>
+   *   Node values.
    */
-  private function createMeeting(array $agenda, array $values = []): NodeInterface {
-    return $this->createNode($values + [
+  private static function meeting(array $agenda, array $values = []): array {
+    return $values + [
       'type' => 'meeting',
-      'status' => NodeInterface::PUBLISHED,
+      'title' => 'Meeting',
+      'status' => 1,
       'field_meeting_id' => self::MEETING_ID,
       'field_meeting_sequence_number' => 24,
       'field_meeting_date' => '2020-09-01T12:30:00',
@@ -403,33 +356,50 @@ class AhjoMotionMigrationTest extends AhjoEntityKernelTestBase {
       'field_meeting_agenda_published' => 1,
       'field_meeting_minutes_published' => 0,
       'field_meeting_agenda' => array_map(json_encode(...), $agenda),
-    ]);
+    ];
   }
 
   /**
-   * Loads all motions and decisions.
+   * Gets node values for an old and an upcoming meeting.
    *
-   * @param array<string, string> $properties
-   *   Properties to filter by.
-   *
-   * @return \Drupal\node\NodeInterface[]
-   *   The nodes.
+   * @return array<string, mixed>[]
+   *   Node values.
    */
-  private function loadMotions(array $properties = []): array {
-    $storage = $this->container->get('entity_type.manager')->getStorage('node');
-    $storage->resetCache();
-
-    return $storage->loadByProperties(['type' => 'decision'] + $properties);
+  private static function meetingsByDate(): array {
+    return [
+      self::meeting([self::item('{OLD}', '{SOLD}')]),
+      self::meeting([self::item('{NEW}', '{SNEW}')], [
+        'field_meeting_id' => 'NEW',
+        'field_meeting_date' => (new \DateTimeImmutable('+1 day'))->format('Y-m-d\TH:i:s'),
+      ]),
+    ];
   }
 
   /**
-   * Loads a motion by native ID.
+   * Gets node values for an existing motion or decision.
+   *
+   * @param int $nid
+   *   Node ID.
+   * @param string $nativeId
+   *   Native ID.
+   * @param string $seriesId
+   *   Version series ID.
+   * @param array<string, mixed> $values
+   *   Overridden values.
+   *
+   * @return array<string, mixed>
+   *   Node values.
    */
-  private function loadMotion(string $nativeId): NodeInterface {
-    $motions = $this->loadMotions(['field_decision_native_id' => $nativeId]);
-    $this->assertCount(1, $motions);
-
-    return reset($motions);
+  private static function decision(int $nid, string $nativeId, string $seriesId, array $values = []): array {
+    return $values + [
+      'nid' => $nid,
+      'type' => 'decision',
+      'title' => 'Existing',
+      'status' => 1,
+      'field_is_decision' => 0,
+      'field_decision_native_id' => $nativeId,
+      'field_decision_series_id' => $seriesId,
+    ];
   }
 
 }
