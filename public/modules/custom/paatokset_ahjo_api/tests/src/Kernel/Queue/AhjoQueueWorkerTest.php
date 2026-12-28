@@ -8,6 +8,8 @@ use Drupal\ahjo_queue_worker_test\Plugin\QueueWorker\DummyWorker;
 use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Queue\SuspendQueueException;
 use Drupal\node\NodeInterface;
+use Drupal\paatokset_ahjo_api\Queue\AhjoQueue;
+use Drupal\paatokset_ahjo_api\Queue\AhjoQueueManager;
 use Drupal\paatokset_ahjo_proxy\AhjoProxy;
 use Drupal\Tests\helfi_api_base\Traits\ApiTestTrait;
 use Drupal\Tests\node\Traits\NodeCreationTrait;
@@ -16,6 +18,7 @@ use Drupal\Tests\user\Traits\UserCreationTrait;
 use GuzzleHttp\Psr7\Response as GuzzleResponse;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\TestWith;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Prophecy\Prophecy\ObjectProphecy;
@@ -27,8 +30,7 @@ use Prophecy\Prophecy\ObjectProphecy;
  * - Run ahjo migration for single entity. Move item to error/failure queue if
  *   the migration fails.
  * - Migrations fail if the returned status code != 1.
- * - If processing meeting and if not retrying previously failed item
- *   (=feature or a bug?), set `field_agenda_items_processed` to false.
+ * - Queue motions for import after a meeting has been imported.
  */
 #[Group('paatokset_ahjo_api')]
 #[RunTestsInSeparateProcesses]
@@ -64,42 +66,50 @@ class AhjoQueueWorkerTest extends AhjoEntityKernelTestBase {
   }
 
   /**
-   * Test that queue worker marks meeting motions to be regenerated.
+   * Test that motions are imported after the meeting has been updated.
    */
   public function testMeetingMotionUpdating(): void {
-    $entityId = '123';
-    $ahjoProxy = $this->prophesizeAhjoProxy(1);
-    $ahjoProxy
-      ->markMeetingMotionsAsUnprocessed(Argument::exact($entityId))
-      ->shouldBeCalled();
-    $this->container->set('paatokset_ahjo_proxy', $ahjoProxy->reveal());
+    $queueManager = $this->prophesize(AhjoQueueManager::class);
+    $queueManager
+      ->addItemToAhjoQueue(AhjoQueue::MotionQueue, 'U123', 'ahjo_motions')
+      ->shouldBeCalledOnce()
+      ->willReturn('1');
+    $this->container->set(AhjoQueueManager::class, $queueManager->reveal());
+    $this->container->set('paatokset_ahjo_proxy', $this->prophesizeAhjoProxy(1)->reveal());
 
     $this->getSut()->processItem([
       'id' => 'meetings',
       'content' => (object) [
-        'id' => $entityId,
-        'updatetype' => 'Updated',
+        'id' => 'u123',
+        // Motions are also imported for retried items.
+        'updatetype' => 'Updated - ahjo_api_retry_queue',
       ],
     ]);
   }
 
   /**
-   * Meeting motions should not be updated if we are processing moved items.
-   *
-   * Is this a bug or wanted behaviour?
+   * Test that motions are not imported for other entities or failed meetings.
    */
-  public function testMeetingMotionMoved(): void {
-    $ahjoProxy = $this->prophesizeAhjoProxy(1);
-    $ahjoProxy
-      ->markMeetingMotionsAsUnprocessed(Argument::any())
+  #[TestWith(['cases', 1])]
+  #[TestWith(['meetings', 4])]
+  public function testMotionsAreNotUpdated(string $type, int $status): void {
+    $queueManager = $this->prophesize(AhjoQueueManager::class);
+    $queueManager
+      ->addItemToAhjoQueue(Argument::cetera())
       ->shouldNotBeCalled();
-    $this->container->set('paatokset_ahjo_proxy', $ahjoProxy->reveal());
+    $this->container->set(AhjoQueueManager::class, $queueManager->reveal());
+    $this->container->set('paatokset_ahjo_proxy', $this->prophesizeAhjoProxy($status)->reveal());
+
+    if ($status !== 1) {
+      $this->expectException(\Exception::class);
+    }
 
     $this->getSut()->processItem([
-      'id' => 'meetings',
+      'id' => $type,
+      'created' => time(),
       'content' => (object) [
         'id' => '123',
-        'updatetype' => 'Updated - ahjo_api_retry_queue',
+        'updatetype' => 'Updated',
       ],
     ]);
   }

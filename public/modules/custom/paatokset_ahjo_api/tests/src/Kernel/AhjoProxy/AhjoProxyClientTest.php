@@ -284,6 +284,40 @@ class AhjoProxyClientTest extends KernelTestBase {
   }
 
   /**
+   * Tests agenda items.
+   */
+  public function testGetAgendaItem(): void {
+    $response = [
+      'AgendaPoint' => 2,
+      'AgendaItem' => 'Test item',
+      'CaseIDLabel' => 'HEL 2026-007751',
+      'PDF' => ['NativeId' => '{A}'],
+      'HTML' => '<p>Content</p>',
+      'Attachments' => [['Title' => 'Attachment']],
+      // Ahjo returns empty object if the history is missing.
+      'DecisionHistoryPDF' => ['NativeId' => NULL, 'Title' => NULL],
+      'DecisionHistoryHTML' => '',
+    ];
+
+    $sut = $this->getSut([
+      new Response(200, [], json_encode($response, JSON_THROW_ON_ERROR)),
+      new Response(200, [], json_encode(['DecisionHistoryPDF' => ['NativeId' => '{H}']] + $response, JSON_THROW_ON_ERROR)),
+      new Response(200, [], '{}'),
+    ]);
+
+    $item = $sut->getAgendaItem('fi', 'u540202024', '{A}');
+    $this->assertSame('2', $item->agendaPoint);
+    $this->assertSame('{A}', $item->pdf->NativeId);
+    $this->assertCount(1, $item->attachments);
+    $this->assertNull($item->decisionHistoryPdf);
+
+    $this->assertSame('{H}', $sut->getAgendaItem('fi', 'U540202024', '{A}')->decisionHistoryPdf?->NativeId);
+
+    $this->expectException(AhjoProxyException::class);
+    $sut->getAgendaItem('fi', 'U540202024', '{A}');
+  }
+
+  /**
    * Get service under test.
    */
   private function getSut(array $responses): AhjoProxyClientInterface {

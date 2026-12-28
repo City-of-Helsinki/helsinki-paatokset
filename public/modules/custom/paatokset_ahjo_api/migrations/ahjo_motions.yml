@@ -1,0 +1,84 @@
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - paatokset_ahjo_api
+id: ahjo_motions
+migration_tags:
+  - ahjo_api
+  - ahjo_api_motions
+migration_group: ahjo_api
+label: 'Ahjo API - Motions'
+source:
+  plugin: ahjo_api_motions
+  track_changes: true
+process:
+  # Motions become decisions when the ahjo_decisions migration updates
+  # the same node. The source plugin skips motions that are already decided.
+  nid: nid
+  type:
+    plugin: default_value
+    default_value: decision
+  langcode: language
+  title:
+    plugin: callback
+    callable: _paatokset_ahjo_api_truncate_value
+    source: title
+  field_full_title: title
+  field_is_decision:
+    plugin: default_value
+    default_value: 0
+  # The document is replaced when the decision is published.
+  field_outdated_document:
+    plugin: default_value
+    default_value: 1
+  field_record_language_checked:
+    plugin: default_value
+    default_value: 1
+
+  # Identifiers.
+  field_decision_native_id: native_id
+  field_decision_series_id: series_id
+  field_unique_id: unique_id
+  field_diary_number: case_id
+  field_classification_code: classification_code
+  field_top_category_name:
+    plugin: callback
+    callable: _paatokset_ahjo_api_get_top_category
+    source:
+      - classification_code
+      - language
+
+  # Content.
+  field_decision_motion/value: motion
+  field_decision_motion/format:
+    plugin: default_value
+    default_value: plain_text
+  field_decision_motion_parsed/value:
+    plugin: callback
+    callable: _paatokset_ahjo_api_parse_decision_motion
+    source: motion
+  field_decision_motion_parsed/format:
+    plugin: default_value
+    default_value: full_html
+  field_decision_history/value: decision_history
+  field_decision_history/format:
+    plugin: default_value
+    default_value: plain_text
+
+  # Documents (already converted to JSON in source plugin).
+  field_decision_record: record
+  field_decision_attachments: attachments
+  field_decision_history_pdf: decision_history_pdf
+
+  # Meeting (dates are already converted to UTC).
+  field_decision_date: decision_date
+  field_meeting_id: meeting_id
+  field_meeting_date: meeting_date
+  field_meeting_sequence_number: meeting_number
+  field_policymaker_id: organization_id
+  field_dm_org_name: organization_name
+destination:
+  plugin: 'entity:node'
+migration_dependencies: {  }

@@ -126,6 +126,43 @@ class Meeting extends Node implements AhjoUpdatableInterface {
   }
 
   /**
+   * Gets the name of the related policymaker.
+   */
+  public function getPolicymakerName(): ?string {
+    return $this->get('field_meeting_dm')->getString() ?: NULL;
+  }
+
+  /**
+   * Gets the meeting sequence number.
+   */
+  public function getSequenceNumber(): ?int {
+    $number = $this->get('field_meeting_sequence_number')->getString();
+
+    return $number === '' ? NULL : (int) $number;
+  }
+
+  /**
+   * Gets documents of the agenda items.
+   *
+   * @return \stdClass[]
+   *   Documents as returned by Ahjo.
+   */
+  public function getAgendaDocuments(): array {
+    $documents = [];
+
+    foreach ($this->get('field_meeting_agenda') as $field) {
+      $document = json_decode($field->getString())->PDF ?? NULL;
+
+      // Agenda items that do not have a document are ignored.
+      if ($document instanceof \stdClass && !empty($document->NativeId)) {
+        $documents[] = $document;
+      }
+    }
+
+    return $documents;
+  }
+
+  /**
    * Get meeting minutes document from meeting node.
    *
    * @param string $document_type

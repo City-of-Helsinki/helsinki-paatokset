@@ -711,6 +711,13 @@ class Decision extends Node implements AhjoUpdatableInterface, ConfidentialityIn
   }
 
   /**
+   * Returns FALSE if this is a motion.
+   */
+  public function isDecision(): bool {
+    return (bool) $this->get('field_is_decision')->getString();
+  }
+
+  /**
    * {@inheritdoc}
    */
   public function isConfidential(): bool {

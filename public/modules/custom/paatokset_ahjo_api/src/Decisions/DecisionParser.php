@@ -82,6 +82,35 @@ readonly class DecisionParser {
   }
 
   /**
+   * Get case identifiers.
+   *
+   * ```
+   * <div class="DnroTmuoto">HEL 2020-008126 T 00 01 06</div>
+   * ```
+   *
+   * @return array{label: string, classification_code: string|null}|null
+   *   Case ID label and classification code, or NULL if not found.
+   */
+  public function getCaseIdentifiers(): ?array {
+    $text = '';
+    foreach ($this->xpath->query("//*[contains(@class, 'DnroTmuoto')]") ?: [] as $element) {
+      $text .= $element->nodeValue;
+    }
+
+    $parts = array_map(trim(...), explode(' T ', $text));
+    $label = array_shift($parts);
+
+    if (!$label) {
+      return NULL;
+    }
+
+    return [
+      'label' => $label,
+      'classification_code' => array_pop($parts),
+    ];
+  }
+
+  /**
    * Get signature information (decisionmaker).
    *
    * ```

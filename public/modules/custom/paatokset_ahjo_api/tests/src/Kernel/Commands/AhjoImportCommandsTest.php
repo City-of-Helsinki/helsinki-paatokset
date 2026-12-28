@@ -8,6 +8,7 @@ use Drupal\migrate\Plugin\MigrationInterface;
 use Drupal\paatokset_ahjo_api\AhjoProxy\AhjoProxyClientInterface;
 use Drupal\paatokset_ahjo_api\AhjoProxy\DTO\AhjoCase;
 use Drupal\paatokset_ahjo_api\Drush\Commands\AhjoImportCommands;
+use Drupal\paatokset_ahjo_api\Drush\Commands\DTO\MigrateSettings;
 use Drupal\paatokset_ahjo_api\Queue\AhjoMigrationDriver;
 use Drupal\paatokset_ahjo_api\Queue\AhjoQueue;
 use Drupal\paatokset_ahjo_api\Queue\AhjoQueueManager;
@@ -178,6 +179,25 @@ class AhjoImportCommandsTest extends KernelTestBase {
     );
 
     $this->assertEquals(AhjoImportCommands::EXIT_SUCCESS, $sut->runCompositionMigration());
+  }
+
+  /**
+   * Tests motion migration.
+   */
+  public function testRunMotionMigration(): void {
+    $migrationDriver = $this->prophesize(AhjoMigrationDriver::class);
+    $migrationDriver->import(Argument::that(static fn (MigrateSettings $settings) => $settings->idlist === ['A', 'B']), 'ahjo_motions')
+      ->shouldBeCalledTimes(2)
+      ->willReturn(MigrationInterface::RESULT_COMPLETED, MigrationInterface::RESULT_FAILED);
+
+    $sut = new AhjoImportCommands(
+      $migrationDriver->reveal(),
+      $this->prophesize(AhjoProxyClientInterface::class)->reveal(),
+      $this->prophesize(AhjoQueueManager::class)->reveal(),
+    );
+
+    $this->assertEquals(AhjoImportCommands::EXIT_SUCCESS, $sut->runMotionMigration(['idlist' => 'A,B']));
+    $this->assertEquals(AhjoImportCommands::EXIT_FAILURE, $sut->runMotionMigration(['idlist' => 'A,B']));
   }
 
 }

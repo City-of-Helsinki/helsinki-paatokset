@@ -473,4 +473,22 @@ class DecisionParserTest extends UnitTestCase {
     $this->assertEquals('Aku Ankka', $result->name);
   }
 
+  /**
+   * Tests getCaseIdentifiers.
+   */
+  public function testGetCaseIdentifiers(): void {
+    $this->assertSame([
+      'label' => 'HEL 2020-008126',
+      'classification_code' => '00 01 06',
+    ], DecisionParser::parse('<div class="DnroTmuoto">HEL 2020-008126 T 00 01 06</div>')->getCaseIdentifiers());
+
+    $this->assertSame([
+      'label' => 'HEL 2020-008126',
+      'classification_code' => NULL,
+    ], DecisionParser::parse('<div class="DnroTmuoto">HEL 2020-008126</div>')->getCaseIdentifiers());
+
+    $this->assertNull(DecisionParser::parse('<div class="DnroTmuoto"></div>')->getCaseIdentifiers());
+    $this->assertNull(DecisionParser::parse(NULL)->getCaseIdentifiers());
+  }
+
 }

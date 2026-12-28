@@ -9,6 +9,7 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\helfi_api_base\Environment\EnvironmentEnum;
 use Drupal\helfi_api_base\Environment\EnvironmentResolverInterface;
 use Drupal\helfi_api_base\Environment\Project;
+use Drupal\paatokset_ahjo_api\AhjoProxy\DTO\AhjoAgendaItem;
 use Drupal\paatokset_ahjo_api\AhjoProxy\DTO\AhjoCase;
 use Drupal\paatokset_ahjo_api\AhjoProxy\DTO\AhjojulkaisuDocument;
 use Drupal\paatokset_ahjo_api\AhjoProxy\DTO\Chairmanship;
@@ -88,6 +89,19 @@ readonly class AhjoProxyClient implements AhjoProxyClientInterface {
     ]);
 
     return AhjoCase::fromAhjoObject($response);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getAgendaItem(string $langcode, string $meetingId, string $nativeId): AhjoAgendaItem {
+    $response = $this->makeRequest(sprintf('/meetings/%s/agendaitems/%s', strtoupper($meetingId), $nativeId), [
+      'query' => [
+        'apireqlang' => $langcode,
+      ],
+    ]);
+
+    return AhjoAgendaItem::fromAhjoObject($response);
   }
 
   /**
