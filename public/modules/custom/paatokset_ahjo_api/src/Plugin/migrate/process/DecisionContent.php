@@ -13,6 +13,15 @@ use Dom\HTMLDocument;
 /**
  * Parses content sections from the raw HTML of a decision or a motion.
  *
+ * The result is stored in field_decision_content_parsed and
+ * field_decision_motion_parsed. The fields are only used as the source of
+ * decision_content and decision_motion in the decisions search index. Decision
+ * pages are rendered from the raw HTML, see Decision::parseContent().
+ *
+ * @todo Remove the parsed fields, since they only duplicate the raw HTML:
+ *   - Add a Search API processor that provides decision_content and
+ *     decision_motion by parsing the raw HTML when a decision is indexed.
+ *
  * Example:
  *
  * @code

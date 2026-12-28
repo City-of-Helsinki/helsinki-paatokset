@@ -13,9 +13,6 @@ use Drupal\paatokset_ahjo_api\Plugin\migrate\process\DecisionContent;
 /**
  * UHF-12096: Fill missing parsed content of decisions and motions.
  *
- * The removed motion import did not set the parsed fields. Nodes that already
- * have parsed content are not changed.
- *
  * @param array<string, mixed> $sandbox
  *   Batch sandbox.
  */
@@ -49,8 +46,6 @@ function paatokset_ahjo_api_deploy_0001_parse_decision_content(array &$sandbox):
         continue;
       }
 
-      // Some documents do not have any content, for example, if the decision is
-      // confidential.
       if ($content = DecisionContent::parse($node->get($field)->value)) {
         $node->set("{$field}_parsed", ['value' => $content, 'format' => 'full_html']);
         $changed = TRUE;
