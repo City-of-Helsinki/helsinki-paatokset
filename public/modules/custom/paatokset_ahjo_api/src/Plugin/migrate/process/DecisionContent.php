@@ -32,16 +32,26 @@ final class DecisionContent extends ProcessPluginBase {
 
   /**
    * {@inheritdoc}
+   */
+  public function transform($value, MigrateExecutableInterface $migrate_executable, Row $row, $destination_property): ?string {
+    return is_string($value) ? self::parse($value) : NULL;
+  }
+
+  /**
+   * Parses content sections from raw HTML.
+   *
+   * @param string $html
+   *   Raw HTML of a decision or a motion.
    *
    * @return string|null
    *   Content sections, or NULL if the document has no text content.
    */
-  public function transform($value, MigrateExecutableInterface $migrate_executable, Row $row, $destination_property): ?string {
-    if (!is_string($value) || $value === '') {
+  public static function parse(string $html): ?string {
+    if ($html === '') {
       return NULL;
     }
 
-    $dom = HTMLDocument::createFromString($value, LIBXML_NOERROR);
+    $dom = HTMLDocument::createFromString($html, LIBXML_NOERROR);
     $content = '';
 
     // If there are no content sections (confidential data), use title instead.
