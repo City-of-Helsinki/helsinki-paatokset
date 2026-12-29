@@ -19,6 +19,24 @@ $config['paatokset_ahjo_api.settings']['ahjo_endpoint'] = 'https://ahjo.hel.fi:9
 // Site-specific additions to helfi_search.settings:ignored_classes.
 $settings['helfi_search_additional_ignored_classes'] = [
   'policymaker-members',
+  // Share links.
+  'social-media',
+  // Decision page: navigation, process history dropdown and PDF link.
+  'issue__decision-navigation__wrapper',
+  'issue-dropdown',
+  'issue__pdf',
+  // Tables of votes by person and by political group.
+  'issue__voting-results',
+  // Copies of earlier decisions. These are indexed as their own documents,
+  // except for some decisions made before 2019 that are not on the site.
+  'issue__decision-history',
+  // Appeal instructions are nearly identical in every decision.
+  'issue__appeal-info',
+  // Names, phone numbers and email addresses of the contact persons.
+  'issue__more-info__container',
+  // Standard texts about attachments that are not published.
+  'issue__attachment__info',
+  'issue__attachment__reason',
 ];
 
 // AD role mapping.

@@ -102,12 +102,14 @@
         {% set appeal_issued_date = selectedDecision.getIssuedTime() %}
         {% if appeal_issued_date or decision_content.appeal_info %}
           {% set appeal_content %}
+            <div class="issue__appeal-info">
             {% if appeal_issued_date %}
             <p class="issue__decision-date">
               {{ 'This decision was published on <strong>@date</strong>' | t({'@date': appeal_issued_date.getTimestamp() | format_date('date') }) }}
             </p>
             {% endif %}
             {{ decision_content.appeal_info }}
+            </div>
           {% endset %}
           {% include '@hdbt/component/accordion.twig' ignore missing with {
             heading_level: 'h3',

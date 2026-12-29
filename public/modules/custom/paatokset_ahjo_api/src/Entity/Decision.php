@@ -637,6 +637,10 @@ class Decision extends Node implements AhjoUpdatableInterface, ConfidentialityIn
         $output['accordions'][] = [
           'heading' => new TranslatableMarkup('Decision history'),
           'content' => [
+            // The class is used to leave the history out of embeddings.
+            // @see all.settings.php
+            '#prefix' => '<div class="issue__decision-history">',
+            '#suffix' => '</div>',
             '#type' => 'processed_text',
             '#format' => 'decision_html',
             '#text' => $decision_history_content,

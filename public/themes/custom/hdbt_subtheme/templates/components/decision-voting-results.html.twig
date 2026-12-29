@@ -1,4 +1,5 @@
 {% set voting_results_content %}
+  <div class="issue__voting-results">
   <span id="voting-results-accordion"></span>
   {% for results in vote_results %}
     {% embed "@hdbt/misc/component.twig" with {
@@ -106,6 +107,7 @@
       {% endblock component_content %}
     {% endembed %}
   {% endfor %}
+  </div>
 {% endset %}
 
 {% include '@hdbt/component/accordion.twig' ignore missing with {
