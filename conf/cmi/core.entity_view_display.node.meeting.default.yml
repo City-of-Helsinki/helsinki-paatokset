@@ -238,6 +238,7 @@ content:
     weight: 2
     region: content
 hidden:
+  ai_summary: true
   langcode: true
   published_at: true
   search_api_excerpt: true
