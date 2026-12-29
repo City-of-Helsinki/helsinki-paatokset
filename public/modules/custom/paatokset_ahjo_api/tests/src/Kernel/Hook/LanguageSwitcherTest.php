@@ -15,6 +15,7 @@ use Drupal\Tests\user\Traits\UserCreationTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Prophecy\Argument;
 use Symfony\Component\DependencyInjection\Loader\Configurator\Traits\PropertyTrait;
+use Symfony\Component\HttpFoundation\ParameterBag;
 use Symfony\Component\Routing\Route;
 
 /**
@@ -35,10 +36,9 @@ class LanguageSwitcherTest extends AhjoEntityKernelTestBase {
   protected static $modules = [
     'helfi_language_negotiator_test',
     'language',
-    // Päätökset Language switcher relies on hdbt_admin_tool settings
-    // #untranslated = TRUE to untranslated language switcher links.
-    // Paatokset also relies on hdbt_admin_tools hooks being run before
-    // paatokset_ahjo_api hooks.
+    // Sets the '#untranslated' key that the hook relies on.
+    'helfi_platform_config',
+    'config_rewrite',
     'hdbt_admin_tools',
     'path',
     // Token module requires filter for text field tokens.
@@ -93,7 +93,9 @@ class LanguageSwitcherTest extends AhjoEntityKernelTestBase {
       ->willReturn($routeName);
     $routeMatch->getParameter(Argument::any())
       ->willReturn($entity);
-    // HDbT admin tools uses route options
+    $routeMatch->getParameters()
+      ->willReturn(new ParameterBag([$routeParameter => $entity]));
+    // The helfi_platform_config hook uses route options
     // to check route parameter name.
     $routeMatch->getRouteObject()
       ->willReturn(new Route('/test', options: [

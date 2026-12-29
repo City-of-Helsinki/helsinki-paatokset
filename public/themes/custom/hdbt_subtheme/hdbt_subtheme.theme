@@ -138,29 +138,6 @@ function hdbt_subtheme_theme_suggestions_menu_alter(&$suggestions, $variables): 
 }
 
 /**
- * Implements hook_preprocess_HOOK().
- *
- * {@inheritdoc}
- */
-function hdbt_subtheme_preprocess_links__language_block(array &$variables): void {
-  foreach ($variables['links'] as $langCode => &$link) {
-    switch ($langCode) {
-      case 'en':
-        $link['text'] = 'English';
-        break;
-
-      case 'sv':
-        $link['text'] = 'Svenska';
-        break;
-
-      case 'fi':
-        $link['text'] = 'Suomi';
-        break;
-    }
-  }
-}
-
-/**
  * Implements hook_preprocess_region().
  *
  * {@inheritdoc}
