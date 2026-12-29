@@ -18,7 +18,7 @@ drush ahjo-api:import:case --idlist=hel-2020-000591,hel-2025-002349 --verbose
 
 Motions are agenda items of meetings that do not have minutes yet. They are saved as `decision` nodes with `field_is_decisions = false`. The `ahjo_decisions` migration updates the same nodes when the decisions are published.
 
-Importing a meeting adds it to `ahjo_api_motion_queue`, which creates the motions on its agenda.
+Importing a meeting adds it to the `AhjoMotionQueueWorker` queue, which creates the motions on its agenda.
 
 ```sh
 # Import motions for recent and upcoming meetings (from ~1 week ago)
@@ -28,7 +28,7 @@ drush ahjo-api:import:motion
 drush ahjo-api:import:motion --idlist=U540202024,00400202627
 
 # Process queue
-drush queue:run ahjo_api_motion_queue
+drush queue:run 'Drupal\paatokset_ahjo_api\Plugin\QueueWorker\AhjoMotionQueueWorker'
 ```
 
 Do not roll back the `ahjo_motions` migration. It would also delete nodes that have since become decisions.

@@ -11,7 +11,7 @@ use Drupal\paatokset_ahjo_api\Queue\AhjoQueueWorkerBase;
 /**
  * Imports motions for meetings that have been updated.
  */
-#[QueueWorker(id: 'ahjo_api_motion_queue', title: new TranslatableMarkup('Ahjo Motion Queue Worker'))]
+#[QueueWorker(id: self::class, title: new TranslatableMarkup('Ahjo Motion Queue Worker'))]
 class AhjoMotionQueueWorker extends AhjoQueueWorkerBase {
 
   /**
