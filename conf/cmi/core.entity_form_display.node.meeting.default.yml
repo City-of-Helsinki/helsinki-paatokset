@@ -3,7 +3,6 @@ langcode: en
 status: true
 dependencies:
   config:
-    - field.field.node.meeting.field_agenda_items_processed
     - field.field.node.meeting.field_decisions_checked
     - field.field.node.meeting.field_meeting_agenda
     - field.field.node.meeting.field_meeting_agenda_files
@@ -68,7 +67,6 @@ third_party_settings:
         - field_meeting_dm
         - field_meeting_decision
         - field_meeting_agenda_published
-        - field_agenda_items_processed
         - field_meeting_minutes_published
         - field_decisions_checked
         - field_meeting_attachment_info
@@ -187,13 +185,6 @@ content:
     weight: 7
     region: content
     settings: {  }
-    third_party_settings: {  }
-  field_agenda_items_processed:
-    type: boolean_checkbox
-    weight: 38
-    region: content
-    settings:
-      display_label: true
     third_party_settings: {  }
   field_decisions_checked:
     type: boolean_checkbox

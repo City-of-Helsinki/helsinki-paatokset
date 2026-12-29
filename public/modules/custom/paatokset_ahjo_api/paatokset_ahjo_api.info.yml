@@ -9,6 +9,7 @@ dependencies:
   - drupal:paatokset_datapumppu
   - drupal:path_alias
   - drupal:migrate
+  - migrate_plus:migrate_plus
   - pathauto:pathauto
   - token:token
   - json_field:json_field

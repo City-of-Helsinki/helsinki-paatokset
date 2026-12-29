@@ -4,7 +4,6 @@ status: true
 dependencies:
   config:
     - core.entity_view_mode.node.teaser
-    - field.field.node.meeting.field_agenda_items_processed
     - field.field.node.meeting.field_decisions_checked
     - field.field.node.meeting.field_meeting_agenda
     - field.field.node.meeting.field_meeting_agenda_files
@@ -60,7 +59,6 @@ content:
     weight: 0
     region: content
 hidden:
-  field_agenda_items_processed: true
   field_decisions_checked: true
   field_meeting_agenda: true
   field_meeting_agenda_files: true

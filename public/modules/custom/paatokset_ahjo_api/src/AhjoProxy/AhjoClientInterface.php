@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\paatokset_ahjo_api\AhjoProxy;
 
+use Drupal\paatokset_ahjo_api\AhjoProxy\DTO\AhjoAgendaItem;
 use Drupal\paatokset_ahjo_api\AhjoProxy\DTO\AhjoCase;
 use Drupal\paatokset_ahjo_api\AhjoProxy\DTO\Decisionmaker;
 use Drupal\paatokset_ahjo_api\AhjoProxy\DTO\Organization;
@@ -73,6 +74,20 @@ interface AhjoClientInterface {
    * @throws \Drupal\paatokset_ahjo_api\AhjoProxy\AhjoProxyException
    */
   public function getCase(string $langcode, string $id): AhjoCase;
+
+  /**
+   * Get single agenda item of a meeting.
+   *
+   * @param string $langcode
+   *   Request langcode.
+   * @param string $meetingId
+   *   Meeting ID.
+   * @param string $nativeId
+   *   Native ID of the agenda item document.
+   *
+   * @throws \Drupal\paatokset_ahjo_api\AhjoProxy\AhjoProxyException
+   */
+  public function getAgendaItem(string $langcode, string $meetingId, string $nativeId): AhjoAgendaItem;
 
   /**
    * Get single decisionmaker.

@@ -16,7 +16,6 @@ use Drupal\file\FileRepositoryInterface;
 use Drupal\migrate\Plugin\MigrationInterface;
 use Drupal\node\NodeInterface;
 use Drupal\node\NodeStorageInterface;
-use Drupal\paatokset_ahjo_proxy\AhjoBatchBuilder;
 use Drupal\paatokset_ahjo_proxy\AhjoProxy;
 use Drush\Commands\DrushCommands;
 use Symfony\Component\Console\Helper\Table;
@@ -43,7 +42,6 @@ class AhjoAggregatorCommands extends DrushCommands {
     private readonly FileRepositoryInterface $fileRepository,
     private readonly Connection $database,
     private readonly ModuleExtensionList $moduleExtensionList,
-    private readonly AhjoBatchBuilder $ahjoBatchBuilder,
   ) {
     parent::__construct();
 
@@ -1064,81 +1062,6 @@ class AhjoAggregatorCommands extends DrushCommands {
   }
 
   /**
-   * Parses decision content and motion fields from raw HTML.
-   *
-   * @param array $options
-   *   Additional options for the command.
-   */
-  #[Command(name: 'ahjo-proxy:parse-decision-content', aliases: ['ap:dc'])]
-  #[Usage(name: 'ahjo-proxy:parse-decision-content --limit=50', description: 'Parses fields for the first 50 decisions where content is empty.')]
-  #[Option('limit', 'Limit processing to certain amount of nodes.')]
-  #[Option('logic', 'Determines if motion or content fields are checked.')]
-  public function parseDecisionContents(
-    array $options = [
-      'logic' => 'content',
-      'limit' => NULL,
-    ],
-  ): void {
-    $query = $this->nodeStorage->getQuery()
-      ->accessCheck(TRUE)
-      ->condition('type', 'decision')
-      ->condition('status', 1)
-      ->latestRevision();
-
-    if (isset($options['logic']) && $options['logic'] === 'motion') {
-      $or = $query->orConditionGroup();
-      $or->notExists('field_decision_motion_parsed');
-      $or->condition('field_decision_motion_parsed', '');
-      $query->condition($or);
-      $query->condition('field_decision_motion', '', '<>');
-    }
-    else {
-      $or = $query->orConditionGroup();
-      $or->notExists('field_decision_content_parsed');
-      $or->condition('field_decision_content_parsed', '');
-      $query->condition($or);
-      $query->condition('field_decision_content', '', '<>');
-    }
-
-    $limit = (int) ($options['limit'] ?? 0);
-    if ($limit) {
-      $this->logger->info('Limiting nodes to: ' . $limit);
-      $query->range('0', $limit);
-    }
-
-    $ids = $query->execute();
-    $this->logger->info('Total nodes: ' . count($ids));
-
-    $operations = [];
-    $count = 0;
-    foreach ($ids as $nid) {
-      $count++;
-      $data = [
-        'nid' => $nid,
-        'count' => $count,
-      ];
-
-      $operations[] = [
-        '\Drupal\paatokset_ahjo_proxy\AhjoProxy::parseDecisionItem',
-        [$data],
-      ];
-    }
-
-    if (empty($operations)) {
-      $this->logger->info('Nothing to import.');
-      return;
-    }
-
-    batch_set([
-      'title' => 'Parsing data for decisions.',
-      'operations' => $operations,
-      'finished' => '\Drupal\paatokset_ahjo_proxy\AhjoProxy::finishDecisions',
-    ]);
-
-    drush_backend_batch_process();
-  }
-
-  /**
    * Sets "is decision" flag for decision nodes.
    *
    * @param array $options
@@ -1321,58 +1244,6 @@ class AhjoAggregatorCommands extends DrushCommands {
   }
 
   /**
-   * Resets all meetings so their motions can be processed again.
-   */
-  #[Command(name: 'ahjo-proxy:reset-meeting-motion-check', aliases: ['ap:rm'])]
-  public function resetMeetingsMotionProcessing(): void {
-    $query = $this->nodeStorage->getQuery()
-      ->accessCheck(TRUE)
-      ->condition('type', 'meeting')
-      ->condition('status', 1)
-      ->condition('field_meeting_agenda_published', 1)
-      ->condition('field_meeting_minutes_published', 0)
-      ->condition('field_meeting_agenda', '', '<>')
-      ->latestRevision();
-
-    $ids = $query->execute();
-    $this->logger->info('Total nodes: ' . count($ids));
-
-    $nodes = $this->nodeStorage->loadMultiple($ids);
-    /** @var \Drupal\Core\Entity\FieldableEntityInterface[] $nodes */
-    foreach ($nodes as $node) {
-      $node->set('field_agenda_items_processed', 0);
-      $node->save();
-    }
-  }
-
-  /**
-   * Resets single meeting by ID so its motions can be processed again.
-   *
-   * @param string $id
-   *   Meeting ID.
-   */
-  #[Command(name: 'ahjo-proxy:reset-single-meeting-motion-check', aliases: ['ap:rsm'])]
-  public function resetSingleMeetingsMotionProcessing(string $id): void {
-    $query = $this->nodeStorage->getQuery()
-      ->accessCheck(TRUE)
-      ->condition('type', 'meeting')
-      ->condition('status', 1)
-      ->condition('field_meeting_id', $id)
-      ->range(0, 1)
-      ->latestRevision();
-
-    $ids = $query->execute();
-    $this->logger->info('Total nodes: ' . count($ids));
-
-    $nodes = $this->nodeStorage->loadMultiple($ids);
-    /** @var \Drupal\Core\Entity\FieldableEntityInterface[] $nodes */
-    foreach ($nodes as $node) {
-      $node->set('field_agenda_items_processed', 0);
-      $node->save();
-    }
-  }
-
-  /**
    * Checks existing decisions for outdated documents.
    *
    * @param array $options
@@ -1552,48 +1423,6 @@ class AhjoAggregatorCommands extends DrushCommands {
     }
 
     $table->render();
-  }
-
-  /**
-   * Checks meeting motion processing to see if motions were generated.
-   *
-   * @param array $options
-   *   Additional options for the command.
-   */
-  #[Command(name: 'ahjo-proxy:check-motion-processing', aliases: ['ap:cmp'])]
-  #[Option('limit', 'Limit processing to certain amount of nodes.')]
-  public function checkMeetingsMotionProcessing(
-    array $options = [
-      'limit' => NULL,
-    ],
-  ): void {
-    $query = $this->nodeStorage->getQuery()
-      ->accessCheck(TRUE)
-      ->condition('type', 'meeting')
-      ->condition('status', 1)
-      ->condition('field_meeting_agenda_published', 1)
-      ->condition('field_meeting_minutes_published', 0)
-      ->condition('field_agenda_items_processed', 1)
-      ->condition('field_meeting_agenda', '', '<>')
-      ->latestRevision();
-
-    $limit = (int) ($options['limit'] ?? 0);
-    if ($limit) {
-      $query->range(0, $limit);
-    }
-
-    $ids = $query->execute();
-    $this->logger->info('Total nodes: ' . count($ids));
-
-    $nodes = $this->nodeStorage->loadMultiple($ids);
-    /** @var \Drupal\Core\Entity\FieldableEntityInterface[] $nodes */
-    foreach ($nodes as $node) {
-      if (!$this->ahjoProxy->checkMeetingMotions($node)) {
-        $this->logger->info('Missing motions for meeting: ' . $node->get('field_meeting_id')->value);
-        $node->set('field_agenda_items_processed', 0);
-        $node->save();
-      }
-    }
   }
 
   /**
@@ -1818,43 +1647,6 @@ class AhjoAggregatorCommands extends DrushCommands {
       $meeting_date = $node->get('field_meeting_date')->value;
       $node->set('field_meeting_date_original', $meeting_date);
       $node->save();
-    }
-  }
-
-  /**
-   * Saves motions from meeting agenda items into decision nodes.
-   *
-   * @param array $options
-   *   Additional options for the command.
-   */
-  #[Command(name: 'ahjo-proxy:get-motions', aliases: ['ap:gm'])]
-  #[Usage(name: 'ahjo-proxy:get-motions', description: 'Fetches data for new motions from meetings.')]
-  #[Usage(name: 'ahjo-proxy:update-decisions --update', description: 'Creates and updates existing motions.')]
-  #[Usage(name: 'ahjo-proxy:get-motions --localdata', description: 'Gets data for new motions from locally stored meetings. Some fields may be limited.')]
-  #[Option('update', 'Update previously created motions instead of just creating new ones.')]
-  #[Option('localdata', 'Use only local and placeholder data, doesn\'t require VPN connection.')]
-  #[Option('limit', 'Limit processing to certain amount of meeting nodes.')]
-  #[Option('offset', 'Skip the fist x meetings (useful with limit and update parameter).')]
-  public function getMotionsFromAgendaItems(
-    array $options = [
-      'update' => NULL,
-      'localdata' => NULL,
-      'limit' => NULL,
-      'offset' => NULL,
-    ],
-  ): void {
-    $update_all = !empty($options['update']);
-    $use_local_data = !empty($options['localdata']);
-
-    $limit = (int) ($options['limit'] ?? 0);
-    $offset = (int) ($options['offset'] ?? 0);
-
-    $batch = $this->ahjoBatchBuilder
-      ->getMotionsFromAgendaItemsBatch($update_all, $use_local_data, $limit, $offset);
-
-    if ($batch) {
-      batch_set($batch->toArray());
-      drush_backend_batch_process();
     }
   }
 

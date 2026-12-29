@@ -113,9 +113,6 @@ default:
   published_at:
     -
       value: 1764766618
-  field_agenda_items_processed:
-    -
-      value: false
   field_decisions_checked:
     -
       value: false

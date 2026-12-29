@@ -175,8 +175,7 @@ process:
       source: title
       default_value: 'NO TITLE'
     -
-      callable: _paatokset_ahjo_api_truncate_value
-      plugin: callback
+      plugin: ahjo_truncate
   field_full_title: title
   field_diary_number: case_id
   field_diary_number_label: case_id_label
@@ -193,8 +192,7 @@ process:
     - plugin: ahjo_images
       source: content
   field_decision_content_parsed/value:
-    callable: _paatokset_ahjo_api_parse_decision_content
-    plugin: callback
+    plugin: ahjo_decision_content
     source: content
   field_decision_content_parsed/format:
     plugin: default_value
@@ -204,8 +202,7 @@ process:
     default_value: plain_text
   field_decision_motion/value: motion
   field_decision_motion_parsed/value:
-    callable: _paatokset_ahjo_api_parse_decision_motion
-    plugin: callback
+    plugin: ahjo_decision_content
     source: motion
   field_decision_motion_parsed/format:
     plugin: default_value

@@ -7,7 +7,6 @@
 
 declare(strict_types=1);
 
-use Drupal\Component\Utility\Unicode;
 use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
@@ -270,21 +269,6 @@ function _paatokset_ahjo_api_lookup_policymaker_nid(string $decisionmaker_id): ?
 }
 
 /**
- * Truncate text value.
- *
- * @param string $value
- *   The value to work with.
- * @param int $length
- *   Max length of string.
- *
- * @return string
- *   Truncated value.
- */
-function _paatokset_ahjo_api_truncate_value(string $value, int $length = 255): string {
-  return Unicode::truncate($value, $length, TRUE, TRUE);
-}
-
-/**
  * Callback to check if array or text value is not empty.
  *
  * @param mixed $value
@@ -456,36 +440,6 @@ function _paatokset_ahjo_api_get_top_category(mixed $values): ?string {
   /** @var \Drupal\paatokset_ahjo_api\Service\CaseService $caseService */
   $caseService = \Drupal::service('paatokset_ahjo_cases');
   return $caseService->getTopCategoryFromClassificationCode($value, $langcode);
-}
-
-/**
- * Parse decision content from raw HTML.
- *
- * @param mixed $value
- *   Raw HTML.
- *
- * @return string|null
- *   Content sections from HTML, if found.
- */
-function _paatokset_ahjo_api_parse_decision_content($value): string|null {
-  /** @var \Drupal\paatokset_ahjo_api\Service\CaseService $caseService */
-  $caseService = \Drupal::service('paatokset_ahjo_cases');
-  return $caseService->parseContentSectionsFromHtml((string) $value, TRUE);
-}
-
-/**
- * Parse decision motion from raw HTML.
- *
- * @param mixed $value
- *   Raw HTML.
- *
- * @return string|null
- *   Contect sections from HTML, if found.
- */
-function _paatokset_ahjo_api_parse_decision_motion($value): string|null {
-  /** @var \Drupal\paatokset_ahjo_api\Service\CaseService $caseService */
-  $caseService = \Drupal::service('paatokset_ahjo_cases');
-  return $caseService->parseContentSectionsFromHtml((string) $value, TRUE);
 }
 
 /**

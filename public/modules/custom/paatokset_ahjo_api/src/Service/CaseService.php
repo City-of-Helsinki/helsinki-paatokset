@@ -2,12 +2,10 @@
 
 namespace Drupal\paatokset_ahjo_api\Service;
 
-use Drupal\Component\Utility\Unicode;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Language\LanguageManagerInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\Url;
-use Drupal\node\Entity\Node;
 use Drupal\node\NodeInterface;
 use Drupal\paatokset_ahjo_api\Entity\Decision;
 use Drupal\paatokset_ahjo_api\Entity\Policymaker;
@@ -416,88 +414,6 @@ class CaseService {
   }
 
   /**
-   * Parse Ahjo API HTML main content from motion or content raw data.
-   *
-   * @param \Drupal\node\NodeInterface $node
-   *   Decision node.
-   * @param string $field_name
-   *   Which field to get raw data from.
-   * @param bool $strip_tags
-   *   Only allow text related tags, strip images etc.
-   *
-   * @return string|null
-   *   Parsed content HTML as string, if found.
-   */
-  public function getDecisionContentFromHtml(NodeInterface $node, string $field_name, bool $strip_tags = FALSE): ?string {
-    if (!$node instanceof NodeInterface || !$node->hasField($field_name) || $node->get($field_name)->isEmpty()) {
-      return NULL;
-    }
-
-    $html = $node->get($field_name)->value;
-    return $this->parseContentSectionsFromHtml($html, $strip_tags);
-  }
-
-  /**
-   * Parse content sections from raw HTML.
-   *
-   * @param string $html
-   *   Input HTML.
-   * @param bool $strip_tags
-   *   Only allow text related tags, strip images etc.
-   *
-   * @return string|null
-   *   Content sections, if found.
-   */
-  public function parseContentSectionsFromHtml(string $html, bool $strip_tags = FALSE): ?string {
-    if (empty($html)) {
-      // Fixme: Maybe this should return NULL or throw something. This matches
-      // the previous behaviour which I'm afraid to change right now.
-      return "";
-    }
-
-    $dom = new \DOMDocument();
-    @$dom->loadHTML($html);
-    $xpath = new \DOMXPath($dom);
-
-    $content = NULL;
-    // Main decision content sections.
-    $sections = $xpath->query("//*[contains(@class, 'SisaltoSektio')]");
-
-    // If content sections are empty (confidential data), use title instead.
-    if ($sections->length === 0) {
-      $sections = $xpath->query("//*[contains(@class, 'AsiaOtsikko')]");
-    }
-
-    foreach ($sections as $section) {
-      $content .= $section->ownerDocument->saveHTML($section);
-    }
-
-    if ($strip_tags) {
-      // Fixme: Maybe this should return NULL or throw something. This matches
-      // the previous behaviour which I'm afraid to change right now.
-      if (empty($content)) {
-        return "";
-      }
-
-      $allowed_tags = [
-        'h1',
-        'h2',
-        'h3',
-        'h4',
-        'h5',
-        'h6',
-        'ul',
-        'ol',
-        'li',
-        'p',
-      ];
-      return strip_tags($content, $allowed_tags);
-    }
-
-    return $content;
-  }
-
-  /**
    * Get top category name from classification code.
    *
    * @param string $code
@@ -546,93 +462,6 @@ class CaseService {
       "14-sv" => "Näringslivs- och arbetskraftstjänster",
       default => NULL,
     };
-  }
-
-  /**
-   * Find motion as decision node based on NativeId or VersionSeriesId.
-   *
-   * @param string $native_id
-   *   NativeId for motion PDF document.
-   * @param string $version_id
-   *   VersionSeriesId for motion PDF document.
-   *
-   * @return \Drupal\node\NodeInterface|null
-   *   Decision node as motion. NULL if not found.
-   */
-  public function findMotionById(string $native_id, string $version_id): ?NodeInterface {
-    // See if node already exists with same NativeId.
-    $node = $this->decisionQuery([
-      'decision_id' => $native_id,
-      'limit' => 1,
-    ]);
-
-    $node = reset($node);
-    if ($node instanceof NodeInterface) {
-      return $node;
-    }
-
-    // If not, try with VersionSeriesId.
-    $node = $this->decisionQuery([
-      'version_id' => $version_id,
-      'limit' => 1,
-    ]);
-
-    $node = reset($node);
-    if ($node instanceof NodeInterface) {
-      return $node;
-    }
-
-    return NULL;
-  }
-
-  /**
-   * Find or create motion as decision node based on IDs or meeting data.
-   *
-   * @param string|null $version_id
-   *   VersionSeriesId for motion document.
-   * @param string|null $case_id
-   *   Diary number for motion. Can be NULL.
-   * @param string $meeting_id
-   *   Meeting ID for motion.
-   * @param string $title
-   *   Motion title (used in case there are multiple motions with same id).
-   *
-   * @return \Drupal\node\NodeInterface|null
-   *   Decision node as motion. NULL if not found.
-   */
-  public function findOrCreateMotionByMeetingData(?string $version_id, ?string $case_id, string $meeting_id, string $title): ?NodeInterface {
-    $nodes = $this->decisionQuery([
-      'case_id' => $case_id,
-      'meeting_id' => $meeting_id,
-      'version_id' => $version_id,
-      'limit' => 1,
-    ]);
-
-    // If there is only one node, use that.
-    $found_node = NULL;
-    if (count($nodes) === 1) {
-      $found_node = array_shift($nodes);
-    }
-    // If multiple nodes are found, use title to find correct one.
-    else {
-      foreach ($nodes as $node) {
-        if ($node->field_full_title->value === $title) {
-          $found_node = $node;
-          break;
-        }
-      }
-    }
-
-    // If node can't be found, create it.
-    if (!$found_node instanceof NodeInterface) {
-      $found_node = Node::create([
-        'type' => 'decision',
-        'langcode' => 'fi',
-        'title' => Unicode::truncate($title, '255', TRUE, TRUE),
-      ]);
-    }
-
-    return $found_node;
   }
 
   /**

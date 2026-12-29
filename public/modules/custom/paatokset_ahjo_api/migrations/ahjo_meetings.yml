@@ -188,9 +188,6 @@ process:
     -
       callable: _paatokset_ahjo_api_meeting_minutes_published
       plugin: callback
-  field_agenda_items_processed:
-    plugin: default_value
-    default_value: 0
 destination:
   plugin: 'entity:node'
 migration_dependencies: {  }

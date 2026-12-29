@@ -67,8 +67,9 @@ class AhjoQueueManager implements LoggerAwareInterface {
       ->condition('q.name', $queue->value)
       // This query is copied from AhjoProxy.
       // The code seems quite flaky, the data field is a PHP serialized object.
-      ->condition('q.data', '%' . $this->database->escapeLike($id) . '%', 'LIKE')
-      ->condition('q.data', '%' . $this->database->escapeLike($type) . '%', 'LIKE')
+      // Serialized strings are quoted.
+      ->condition('q.data', '%"' . $this->database->escapeLike($id) . '"%', 'LIKE')
+      ->condition('q.data', '%"' . $this->database->escapeLike($type) . '"%', 'LIKE')
       ->countQuery()
       ->execute()
       ->fetchField();

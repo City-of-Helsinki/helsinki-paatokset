@@ -4,40 +4,18 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\paatokset_ahjo_api\Kernel\Migrate;
 
-use Drupal\Core\Config\ConfigFactoryInterface;
-use Drupal\Core\Entity\EntityTypeManagerInterface;
-use Drupal\helfi_api_base\Environment\EnvironmentEnum;
-use Drupal\helfi_api_base\Environment\EnvironmentResolverInterface;
-use Drupal\helfi_api_base\Environment\Project;
-use Drupal\paatokset_ahjo_api\AhjoProxy\AhjoProxyClient;
-use Drupal\paatokset_ahjo_api\AhjoProxy\AhjoProxyClientInterface;
-use Drupal\Tests\helfi_api_base\Traits\ApiTestTrait;
-use Drupal\Tests\helfi_api_base\Traits\EnvironmentResolverTrait;
-use Drupal\Tests\migrate\Kernel\MigrateSourceTestBase;
-use PHPUnit\Framework\Attributes\DataProvider;
-use GuzzleHttp\Psr7\Response;
+use Drupal\paatokset_ahjo_api\Plugin\migrate\source\AhjoOrganizationSource;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunClassInSeparateProcess;
 
 /**
  * Tests migrate source plugin.
- *
- * @covers \Drupal\paatokset_ahjo_api\Plugin\migrate\source\AhjoOrganizationSource
  */
-class AhjoOrganizationsSoucePluginTest extends MigrateSourceTestBase {
-
-  use ApiTestTrait;
-  use EnvironmentResolverTrait;
-
-  /**
-   * {@inheritdoc}
-   */
-  protected static $modules = [
-    'paatokset_ahjo_api',
-    'helfi_api_base',
-    'path_alias',
-    'pathauto',
-    'token',
-    'diff',
-  ];
+#[CoversClass(AhjoOrganizationSource::class)]
+#[Group('paatokset_ahjo_api')]
+#[RunClassInSeparateProcess]
+class AhjoOrganizationsSoucePluginTest extends AhjoMigrateSourceTestBase {
 
   /**
    * {@inheritDoc}
@@ -46,40 +24,15 @@ class AhjoOrganizationsSoucePluginTest extends MigrateSourceTestBase {
     parent::setUp();
 
     $this->installEntitySchema('ahjo_organization');
-
-    // Replace environment resolver.
-    $environmentResolver = $this->getEnvironmentResolver(
-      Project::PAATOKSET,
-      EnvironmentEnum::Test->value
-    );
-
-    $this->container->set(EnvironmentResolverInterface::class, $environmentResolver);
   }
 
   /**
    * {@inheritDoc}
    */
-  #[DataProvider('providerSource')]
-  public function testSource(array $source_data, array $expected_data, $expected_count = -1, array $configuration = [], $high_water = NULL): void {
-    // Setup database.
-    foreach (($source_data['db'] ?? []) as $row) {
-      $this->container->get(EntityTypeManagerInterface::class)
-        ->getStorage('ahjo_organization')
-        ->create($row)
-        ->save();
-    }
+  protected function setUpSource(array $source_data): void {
+    parent::setUpSource($source_data);
 
-    // Setup api responses.
-    $this->container->set(AhjoProxyClientInterface::class, new AhjoProxyClient(
-      $this->createMockHttpClient(
-        array_map(static fn (string $body) => new Response(body: $body), $source_data['api'] ?? [])
-      ),
-      $this->container->get(EnvironmentResolverInterface::class),
-      $this->container->get(ConfigFactoryInterface::class),
-      $this->container->get('logger.channel.paatokset_ahjo_api'),
-    ));
-
-    parent::testSource($source_data, $expected_data, $expected_count, $configuration, $high_water);
+    $this->createEntities('ahjo_organization', $source_data['db'] ?? []);
   }
 
   /**
@@ -92,8 +45,8 @@ class AhjoOrganizationsSoucePluginTest extends MigrateSourceTestBase {
         [
           'db' => [],
           'api' => [
-            '00001_fi' => file_get_contents(__DIR__ . '/../../../fixtures/organizations-00001.json'),
-            '00001_sv' => file_get_contents(__DIR__ . '/../../../fixtures/organizations-00001.json'),
+            '00001_fi' => self::fixture('organizations-00001.json'),
+            '00001_sv' => self::fixture('organizations-00001.json'),
           ],
         ],
         // Expected data.
@@ -127,8 +80,8 @@ class AhjoOrganizationsSoucePluginTest extends MigrateSourceTestBase {
             // Simulate error.
             '00001_fi' => '',
             '00001_sv' => '',
-            '02900_fi' => file_get_contents(__DIR__ . '/../../../fixtures/organizations-02900.json'),
-            '02900_sv' => file_get_contents(__DIR__ . '/../../../fixtures/organizations-02900.json'),
+            '02900_fi' => self::fixture('organizations-02900.json'),
+            '02900_sv' => self::fixture('organizations-02900.json'),
           ],
         ],
         // Expected data.

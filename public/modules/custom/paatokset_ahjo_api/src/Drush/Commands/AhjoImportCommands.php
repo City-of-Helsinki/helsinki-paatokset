@@ -84,6 +84,32 @@ class AhjoImportCommands extends DrushCommands {
   }
 
   /**
+   * Import motions from Ahjo.
+   *
+   * @param array<string, mixed> $options
+   *   Command options.
+   */
+  #[Attributes\Command(name: 'ahjo-api:import:motion')]
+  #[Attributes\Help(description: 'Bulk import motions for meetings that do not have minutes yet.')]
+  #[Attributes\Option(name: 'idlist', description: 'Import motions for comma separated list of meetings.')]
+  #[Attributes\Option(name: 'before', description: 'Search meetings that are held before this date.')]
+  #[Attributes\Option(name: 'after', description: 'Search meetings that are held after this date.', suggestedValues: ['-1 week'])]
+  #[Attributes\Usage(name: 'ahjo-api:import:motion --idlist=U540202024,00400202627', description: 'Imports motions for comma separated list of meetings.')]
+  public function runMotionMigration(
+    array $options = [
+      'after' => NULL,
+      'before' => NULL,
+      'idlist' => '',
+    ],
+  ): int {
+    if ($this->migrationDriver->import(MigrateSettings::fromOptions($options), 'ahjo_motions') !== MigrationInterface::RESULT_COMPLETED) {
+      return self::EXIT_FAILURE;
+    }
+
+    return self::EXIT_SUCCESS;
+  }
+
+  /**
    * Import decisionmaker from Ahjo.
    */
   #[Attributes\Command(name: 'ahjo-api:import:decisionmaker')]

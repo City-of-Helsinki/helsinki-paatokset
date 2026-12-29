@@ -98,8 +98,7 @@ process:
       source: title
       default_value: 'NO TITLE'
     -
-      callable: _paatokset_ahjo_api_truncate_value
-      plugin: callback
+      plugin: ahjo_truncate
   field_full_title: title
   field_diary_number: case_id
   field_diary_number_label: case_id_label

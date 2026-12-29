@@ -94,11 +94,6 @@ class AhjoQueueWorkerBase extends QueueWorkerBase {
 
     $status = $this->ahjoProxy->migrateSingleEntity($data['id'], $entity);
 
-    // This checks the meeting node, so it must run after the migration.
-    if ($data['id'] === 'meetings') {
-      $this->ahjoProxy->invalidateAgendaItemsCache($entity);
-    }
-
     if ($status !== 1) {
       // Check if item should be moved to retry or error queue.
       if ($this->moveToErrorQueue($data)) {
@@ -124,9 +119,9 @@ class AhjoQueueWorkerBase extends QueueWorkerBase {
       }
     }
 
-    // Mark meeting motions to be regenerated after updates.
-    if ($data['id'] === 'meetings' && $operation === 'Updated') {
-      $this->ahjoProxy->markMeetingMotionsAsUnprocessed($entity);
+    // Import motions after the meeting has been updated.
+    if ($data['id'] === 'meetings') {
+      $this->queueManager->addItemToAhjoQueue(AhjoQueue::MotionQueue, strtoupper($entity), 'ahjo_motions');
     }
 
     $this->logger->info('Migrated @id from @queue as @operation.', [
