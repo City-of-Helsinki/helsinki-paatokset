@@ -32,6 +32,7 @@ content:
     weight: 100
     region: content
 hidden:
+  ai_summary: true
   field_acquired: true
   field_case_handlings: true
   field_case_record_files: true

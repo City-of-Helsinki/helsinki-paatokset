@@ -443,6 +443,7 @@ content:
     settings: {  }
     third_party_settings: {  }
 hidden:
+  ai_summary: true
   field_meeting_agenda_files: true
   hide_sidebar_navigation: true
   publish_on: true

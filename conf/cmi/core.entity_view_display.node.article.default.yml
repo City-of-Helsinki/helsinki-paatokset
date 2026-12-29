@@ -46,6 +46,7 @@ content:
     weight: 2
     region: content
 hidden:
+  ai_summary: true
   field_author: true
   field_lead: true
   field_liftup_image: true

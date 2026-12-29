@@ -46,6 +46,7 @@ content:
     weight: 0
     region: content
 hidden:
+  ai_summary: true
   field_agenda_items_processed: true
   field_decisions_checked: true
   field_meeting_agenda: true

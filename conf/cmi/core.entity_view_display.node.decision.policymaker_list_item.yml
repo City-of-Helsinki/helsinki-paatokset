@@ -80,6 +80,7 @@ content:
     weight: 1
     region: content
 hidden:
+  ai_summary: true
   field_attachments_checked: true
   field_classification_code: true
   field_classification_title: true
