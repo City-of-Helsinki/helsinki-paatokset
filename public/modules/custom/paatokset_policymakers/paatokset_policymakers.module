@@ -374,8 +374,9 @@ function paatokset_policymakers_preprocess_html(&$variables) {
     $variables['attributes']['class'][] = 'has-policymaker-nav';
   }
 
+  $routeName = \Drupal::routeMatch()->getRouteName();
   // Remove title block on minutes page.
-  if (preg_match('/policymaker\.minutes\./', \Drupal::routeMatch()->getRouteName()) && isset($variables['page']['before_content']['hdbt_subtheme_page_title'])) {
+  if ($routeName && preg_match('/policymaker\.minutes\./', $routeName) && isset($variables['page']['before_content']['hdbt_subtheme_page_title'])) {
     unset($variables['page']['before_content']['hdbt_subtheme_page_title']);
   }
 }

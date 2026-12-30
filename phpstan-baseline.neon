@@ -3283,18 +3283,6 @@ parameters:
 			path: public/modules/custom/paatokset_allu/src/Plugin/migrate/source/AlluSource.php
 
 		-
-			message: '#^Parameter \#1 \$type of method Drupal\\paatokset_allu\\Client\\Client\:\:approvals\(\) expects Drupal\\paatokset_allu\\ApprovalType, Drupal\\paatokset_allu\\ApprovalType\:\:OPERATIONAL_CONDITION\|Drupal\\paatokset_allu\\ApprovalType\:\:WORK_FINISHED\|Drupal\\paatokset_allu\\DecisionType\:\:AREA_RENTAL\|Drupal\\paatokset_allu\\DecisionType\:\:EVENT\|Drupal\\paatokset_allu\\DecisionType\:\:EXCAVATION_ANNOUNCEMENT\|Drupal\\paatokset_allu\\DecisionType\:\:PLACEMENT_CONTRACT\|Drupal\\paatokset_allu\\DecisionType\:\:SHORT_TERM_RENTAL\|Drupal\\paatokset_allu\\DecisionType\:\:TEMPORARY_TRAFFIC_ARRANGEMENTS given\.$#'
-			identifier: argument.type
-			count: 1
-			path: public/modules/custom/paatokset_allu/src/Plugin/migrate/source/AlluSource.php
-
-		-
-			message: '#^Parameter \#1 \$type of method Drupal\\paatokset_allu\\Client\\Client\:\:decisions\(\) expects Drupal\\paatokset_allu\\DecisionType, Drupal\\paatokset_allu\\ApprovalType\:\:OPERATIONAL_CONDITION\|Drupal\\paatokset_allu\\ApprovalType\:\:WORK_FINISHED\|Drupal\\paatokset_allu\\DecisionType\:\:AREA_RENTAL\|Drupal\\paatokset_allu\\DecisionType\:\:EVENT\|Drupal\\paatokset_allu\\DecisionType\:\:EXCAVATION_ANNOUNCEMENT\|Drupal\\paatokset_allu\\DecisionType\:\:PLACEMENT_CONTRACT\|Drupal\\paatokset_allu\\DecisionType\:\:SHORT_TERM_RENTAL\|Drupal\\paatokset_allu\\DecisionType\:\:TEMPORARY_TRAFFIC_ARRANGEMENTS given\.$#'
-			identifier: argument.type
-			count: 1
-			path: public/modules/custom/paatokset_allu/src/Plugin/migrate/source/AlluSource.php
-
-		-
 			message: '#^Method Drupal\\Tests\\paatokset_allu\\Kernel\\ClientTest\:\:getSut\(\) has parameter \$responses with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
