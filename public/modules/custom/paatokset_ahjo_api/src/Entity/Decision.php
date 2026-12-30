@@ -557,11 +557,6 @@ class Decision extends Node implements AhjoUpdatableInterface, ConfidentialityIn
     $parser = DecisionParser::parse($content);
     $motion = DecisionParser::parse($this->get('field_decision_motion')->value);
 
-    // The class is used to leave the lists of voters out of embeddings.
-    // @see all.settings.php
-    $parser->markVoteLists();
-    $motion->markVoteLists();
-
     $output = [];
 
     // Inject a link that opens voting results accordion.

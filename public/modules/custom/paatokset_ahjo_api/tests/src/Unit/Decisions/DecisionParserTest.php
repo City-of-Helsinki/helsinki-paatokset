@@ -288,30 +288,6 @@ class DecisionParserTest extends UnitTestCase {
   }
 
   /**
-   * Tests that only the lists of voters are marked.
-   */
-  #[TestWith(['Jaa-äänet: 2<br>Aku Ankka, Roope Ankka', TRUE])]
-  #[TestWith(['Ei-äänet: 1<br>Mikki Hiiri', TRUE])]
-  #[TestWith(['Tyhjä: 0', TRUE])]
-  #[TestWith(['Poissa: 1<br>Hessu Hopo', TRUE])]
-  #[TestWith(['Ja-röster: 2<br>Aku Ankka, Roope Ankka', TRUE])]
-  #[TestWith(['Nej-röster: 1<br>Mikki Hiiri', TRUE])]
-  #[TestWith(['Blanka: 0', TRUE])]
-  #[TestWith(['Frånvarande: 1<br>Hessu Hopo', TRUE])]
-  #[TestWith(['JAA-ehdotus: Esityksen mukaan<br>EI-ehdotus: Aku Ankan vastaehdotus', FALSE])]
-  #[TestWith(['Poissa olleet jäsenet ilmoittivat esteestä.', FALSE])]
-  #[TestWith(['Kaupunginhallitus hyväksyi ehdotuksen äänin 9 - 5.', FALSE])]
-  public function testMarkVoteLists(string $content, bool $expected): void {
-    $parser = DecisionParser::parse("<div class=\"SisaltoSektio\"><p>$content</p></div>");
-    $parser->markVoteLists();
-
-    $result = $parser->getMainContent();
-    $this->assertNotNull($result);
-    $this->assertStringContainsString($content, $result);
-    $this->assertSame($expected, str_contains($result, '<p class="' . DecisionParser::VOTE_LIST_CLASS . '">'));
-  }
-
-  /**
    * Tests getSignatureInfo with multiple signers.
    */
   public function testGetSignatureInfoNewFormat(): void {
