@@ -27,6 +27,8 @@ $settings['helfi_search_additional_ignored_classes'] = [
   'issue__pdf',
   // Tables of votes by person and by political group.
   'issue__voting-results',
+  // Lists of voters in the decision text.
+  'issue__vote-list',
   // Copies of earlier decisions. These are indexed as their own documents,
   // except for some decisions made before 2019 that are not on the site.
   'issue__decision-history',

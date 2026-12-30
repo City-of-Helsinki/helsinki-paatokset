@@ -18,6 +18,13 @@ use Drupal\paatokset_ahjo_api\Decisions\DTO\SignerRole;
 readonly class DecisionParser {
 
   /**
+   * Class added to paragraphs that list how each member voted.
+   *
+   * @see self::markVoteLists()
+   */
+  public const string VOTE_LIST_CLASS = 'issue__vote-list';
+
+  /**
    * XPath object.
    */
   public \DOMXPath $xpath;
@@ -79,6 +86,29 @@ readonly class DecisionParser {
     }
 
     return $content ?: NULL;
+  }
+
+  /**
+   * Add a class to paragraphs that list how each member voted.
+   *
+   * The lists do not have any class names in Ahjo HTML:
+   *
+   * ```
+   * <p>Jaa-äänet: 2<br>Aku Ankka, Roope Ankka</p>
+   * <p>Ei-äänet: 1<br>Mikki Hiiri</p>
+   * <p>Tyhjä: 0</p>
+   * <p>Poissa: 0</p>
+   * ```
+   */
+  public function markVoteLists(): void {
+    foreach ($this->xpath->query('//p') ?: [] as $paragraph) {
+      if (
+        $paragraph instanceof \DOMElement &&
+        preg_match('/^\s*(Jaa-äänet|Ei-äänet|Tyhjä|Poissa|Ja-röster|Nej-röster|Blanka|Frånvarande)\s*:\s*\d/iu', $paragraph->textContent)
+      ) {
+        $paragraph->setAttribute('class', trim($paragraph->getAttribute('class') . ' ' . self::VOTE_LIST_CLASS));
+      }
+    }
   }
 
   /**
