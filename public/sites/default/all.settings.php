@@ -21,6 +21,9 @@ $settings['helfi_search_additional_ignored_classes'] = [
   'policymaker-members',
   // Share links.
   'social-media',
+  // Decision page: case and section numbers. These would be repeated as
+  // context in every chunk.
+  'issue-content__indices',
   // Decision page: navigation, process history dropdown and PDF link.
   'issue__decision-navigation__wrapper',
   'issue-dropdown',
