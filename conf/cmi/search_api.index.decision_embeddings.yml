@@ -1,6 +1,6 @@
 uuid: b0df4b49-c9ba-49a9-a18d-e6a96924a9e2
 langcode: en
-status: false
+status: true
 dependencies:
   config:
     - field.storage.node.field_decision_date
@@ -79,7 +79,7 @@ tracker_settings:
     indexing_order: fifo
     claim_timeout: 60
 options:
-  cron_limit: 50
+  cron_limit: 10
   delete_on_fail: true
   index_directly: false
   track_changes_in_references: true
