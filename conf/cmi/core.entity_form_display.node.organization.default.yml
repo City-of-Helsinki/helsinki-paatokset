@@ -130,6 +130,7 @@ content:
     settings: {  }
     third_party_settings: {  }
 hidden:
+  ai_summary: true
   hide_sidebar_navigation: true
   publish_on: true
   unpublish_on: true

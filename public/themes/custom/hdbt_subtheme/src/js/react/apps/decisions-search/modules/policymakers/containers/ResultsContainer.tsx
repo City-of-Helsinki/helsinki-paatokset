@@ -1,7 +1,7 @@
 import type { estypes } from '@elastic/elasticsearch';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { useAtomCallback } from 'jotai/utils';
-import { type SyntheticEvent, useCallback, useEffect } from 'react';
+import { type MouseEvent, useCallback, useEffect } from 'react';
 import useSWR from 'swr';
 
 import { GhostList } from '@/react/common/GhostList';
@@ -122,7 +122,7 @@ export const ResultsContainer = () => {
     );
   };
 
-  const updatePage = (e: SyntheticEvent<HTMLButtonElement>, index: number) => {
+  const updatePage = (e: MouseEvent<HTMLAnchorElement>, index: number) => {
     e.preventDefault();
     setPage(index.toString());
     onPageChange();

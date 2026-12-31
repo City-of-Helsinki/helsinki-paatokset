@@ -129,6 +129,12 @@ jobs:
           fi
           echo "report_url=You can check the output here: https://city-of-helsinki.github.io/${{ env.REPORT_REPO }}/pull/${{ github.event.pull_request.number }}/html_report/" >> $GITHUB_OUTPUT
 
+      # Publish only the failed scenarios and their images.
+      - name: Collect results
+        if: steps.evaluate-reference-images.outputs.generate-references != 'true'
+        working-directory: ${{ env.THEME_FOLDER }}
+        run: node ../../contrib/hdbt/backstop/collectResults.js backstop/full
+
       - name: Deploy to PR preview
         uses: peaceiris/actions-gh-pages@v4
         if: steps.evaluate-reference-images.outputs.generate-references != 'true'
@@ -136,7 +142,7 @@ jobs:
           personal_token: ${{ secrets.VISUAL_REGRESSION_DEPLOY_KEY }}
           external_repository: City-of-Helsinki/${{ env.REPORT_REPO }}
           publish_branch: main
-          publish_dir: ${{ env.THEME_FOLDER }}/backstop/full
+          publish_dir: ${{ env.THEME_FOLDER }}/backstop/full/publish
           destination_dir: pull/${{github.event.number}}
 
       - name: Update comment

@@ -4,34 +4,36 @@ import { matchTypeValueFromLabel } from './helpers';
 
 import type { Selections } from './types/Selections';
 
-const initalUrlParams = new URLSearchParams(window.location.search);
-const initialParams = {
-  end: initalUrlParams.get('end') || undefined,
-  page: initalUrlParams.get('page') || undefined,
-  q: initalUrlParams.get('q') || undefined,
-  start: initalUrlParams.get('start') || undefined,
-  type: initalUrlParams.getAll('type').map((label) => ({ label, value: matchTypeValueFromLabel(label) })) || undefined,
+const URL_KEYS = ['end', 'page', 'q', 'type', 'start'];
+
+/**
+ * Parse selections from URL params. Unknown decision type labels are dropped.
+ */
+export const paramsToSelections = (params: URLSearchParams): Selections => {
+  const selections: Selections = {};
+
+  (['end', 'page', 'q', 'start'] as const).forEach((key) => {
+    const value = params.get(key);
+    if (value) {
+      selections[key] = value;
+    }
+  });
+
+  const type = params.getAll('type').flatMap((label) => {
+    try {
+      return [{ label, value: matchTypeValueFromLabel(label) }];
+    } catch {
+      return [];
+    }
+  });
+  if (type.length) {
+    selections.type = type;
+  }
+
+  return selections;
 };
 
-export const selectionsAtom = atom<Selections>(initialParams);
-
-export const setSelectionsAtom = atom(
-  null,
-  (_get, set, value: Partial<Selections> | typeof RESET, partial: boolean = false) => {
-    if (value === RESET) {
-      set(selectionsAtom, {});
-      return;
-    }
-
-    set(selectionsAtom, (currentValue) => (partial ? { ...currentValue, ...value } : value));
-  },
-);
-
-export const getPageAtom = atom((get) => {
-  const selections = get(selectionsAtom);
-
-  return selections?.page;
-});
+export const selectionsAtom = atom<Selections>(paramsToSelections(new URLSearchParams(window.location.search)));
 
 const selectionsToURLParams = (currentParams: Selections) => {
   const params = new URLSearchParams();
@@ -40,8 +42,9 @@ const selectionsToURLParams = (currentParams: Selections) => {
     const [key, value] = entry;
 
     if (value && Array.isArray(value) && value.length) {
-      /** biome-ignore lint/suspicious/useIterableCallbackReturn: @todo UHF-12501 */
-      value.forEach((option) => params.set(key, option.label));
+      value.forEach((option) => {
+        params.append(key, option.label);
+      });
     } else if (value && !Array.isArray(value)) {
       params.set(key, value);
     }
@@ -50,25 +53,55 @@ const selectionsToURLParams = (currentParams: Selections) => {
   return params;
 };
 
-export const urlAtom = atom((get) => {
-  const selections = get(selectionsAtom);
+// Push selections to the URL, keeping any params that don't belong to the search.
+const pushSelectionsToHistory = (selections: Selections) => {
   const params = selectionsToURLParams(selections);
-  const currentGlobalParams = new URLSearchParams(window.location.search);
-  const newParams = new URLSearchParams({ ...Object.fromEntries(currentGlobalParams), ...Object.fromEntries(params) });
+  const newParams = new URLSearchParams(window.location.search);
 
-  // Make sure keys that are not set are deleted
-  ['end', 'page', 'q', 'type', 'start'].forEach((key) => {
-    if (!params.has(key)) {
-      newParams.delete(key);
-    }
+  URL_KEYS.forEach((key) => {
+    newParams.delete(key);
+  });
+  params.forEach((value, key) => {
+    newParams.append(key, value);
   });
 
   const newUrl = new URL(window.location.toString());
   newUrl.search = newParams.toString();
-  window.history.pushState({}, '', newUrl.toString());
 
-  return params.toString();
+  if (newUrl.toString() !== window.location.href) {
+    window.history.pushState({}, '', newUrl.toString());
+  }
+};
+
+export const setSelectionsAtom = atom(
+  null,
+  (get, set, value: Partial<Selections> | typeof RESET, partial: boolean = false) => {
+    if (value === RESET) {
+      set(selectionsAtom, {});
+    } else {
+      set(selectionsAtom, (currentValue) => (partial ? { ...currentValue, ...value } : value));
+    }
+
+    pushSelectionsToHistory(get(selectionsAtom));
+  },
+);
+
+// Incremented on back / forward navigation, so the form can reset its local state.
+export const historySyncAtom = atom<number>(0);
+
+export const syncFromUrlAtom = atom(null, (_get, set, params: URLSearchParams) => {
+  set(selectionsAtom, paramsToSelections(params));
+  set(historySyncAtom, (count) => count + 1);
 });
+
+export const getPageAtom = atom((get) => {
+  const selections = get(selectionsAtom);
+
+  return selections?.page;
+});
+
+// Search params of the current selections. Used as the SWR key.
+export const urlAtom = atom((get) => selectionsToURLParams(get(selectionsAtom)).toString());
 
 declare const ELASTIC_DEV_URL: string | undefined;
 

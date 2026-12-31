@@ -30,6 +30,7 @@ content:
     weight: 0
     region: content
 hidden:
+  ai_summary: true
   changed_at: true
   field_content: true
   field_has_hero: true

@@ -155,6 +155,7 @@ content:
     weight: 7
     region: content
 hidden:
+  ai_summary: true
   field_policymaker_existing: true
   field_trustee_id: true
   langcode: true

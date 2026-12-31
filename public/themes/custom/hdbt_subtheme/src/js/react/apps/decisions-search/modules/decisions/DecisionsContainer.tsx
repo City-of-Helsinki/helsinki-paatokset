@@ -1,15 +1,19 @@
-import { useAtom, useAtomValue } from 'jotai';
+import type { estypes } from '@elastic/elasticsearch';
+import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import useSWRImmutable from 'swr/immutable';
+import usePopState from '@/react/common/hooks/usePopState';
 
 import { FormContainer } from './containers/FormContainer';
 import { ResultsContainer } from './containers/ResultsContainer';
 import { useAggsQueryString } from './hooks/useAggsQueryString';
-import { aggsAtom, getElasticUrlAtom } from './store';
+import { aggsAtom, getElasticUrlAtom, syncFromUrlAtom } from './store';
 
 export const DecisionsContainer = () => {
   const [aggs, setAggs] = useAtom(aggsAtom);
   const url = useAtomValue(getElasticUrlAtom);
   const aggsQueryString = useAggsQueryString();
+  const syncFromUrl = useSetAtom(syncFromUrlAtom);
+  usePopState(syncFromUrl);
 
   const fetcher = async () => {
     if (aggsQueryString.includes('\n')) {
@@ -21,18 +25,11 @@ export const DecisionsContainer = () => {
 
       const results = await response.json();
       return {
-        aggregations: results.responses.reduce(
-          (
-            // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-            acc: Record<string, any>,
-            // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-            res: { aggregations: Record<string, any> },
-          ) => ({
-            // biome-ignore lint/performance/noAccumulatingSpread: @todo UHF-12501
-            ...acc,
-            ...res.aggregations,
-          }),
-          {},
+        // Merge the aggregations of every response into one object.
+        aggregations: Object.fromEntries(
+          results.responses.flatMap((res: { aggregations?: Record<string, estypes.AggregationsAggregate> }) =>
+            Object.entries(res.aggregations ?? {}),
+          ),
         ),
       };
     }

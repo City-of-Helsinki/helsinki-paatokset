@@ -44,6 +44,7 @@ class AhjoOrgCompositionSourcePluginTest extends MigrateSourceTestBase {
     'paatokset_policymakers',
     'file',
     'text',
+    'filter',
     'field',
     'datetime',
     'diff',

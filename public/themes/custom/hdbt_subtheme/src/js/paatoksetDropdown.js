@@ -1,6 +1,4 @@
-// biome-ignore-all lint/correctness/noUnusedFunctionParameters: @todo UHF-12501
-// biome-ignore-all lint/complexity/useArrowFunction: @todo UHF-12501
-jQuery(function ($) {
+jQuery(($) => {
   const handle = $('.issue__meetings-dropdown button');
   const optionList = $('.issue__meetings-select');
   const options = $('.issue__meetings-select li');
@@ -9,7 +7,7 @@ jQuery(function ($) {
   const socialMedia = $('.social-media__items a');
   let focusIndex = -1;
 
-  $(document).ready(function () {
+  $(document).ready(() => {
     $('.issue-ajax-error__container .hds-notification__label').attr('aria-hidden', 'true');
     // Add the default style class to button
     const defaultSelected = $('.issue__meetings-select li.selected');
@@ -21,7 +19,7 @@ jQuery(function ($) {
       const buttonClasses = ['hds-button', 'hds-button--secondary', styleClass];
 
       $(handle).removeClass();
-      buttonClasses.forEach(function (className) {
+      buttonClasses.forEach((className) => {
         $(handle).addClass(className);
       });
       $(handle).data('link', link);
@@ -172,15 +170,15 @@ jQuery(function ($) {
       transformButton($(defaultSelected)[0]);
     }
 
-    handle.on('click', function () {
+    handle.on('click', () => {
       optionList.toggle();
-      optionList.attr('aria-expanded', function (i, value) {
+      optionList.attr('aria-expanded', (_i, value) => {
         return value === 'true' ? 'false' : 'true';
       });
       dropdown.toggleClass('open');
     });
 
-    handle.on('keydown', function (event) {
+    handle.on('keydown', (event) => {
       if (event.key && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
         if (optionList.css('display') === 'none') {
           openOptions();
@@ -203,7 +201,7 @@ jQuery(function ($) {
       }
     });
 
-    dropdown.on('keydown', function (event) {
+    dropdown.on('keydown', (event) => {
       if (event.key && event.key === 'Escape') {
         closeOptions(false);
       }
@@ -215,7 +213,7 @@ jQuery(function ($) {
 
     container.on('keydown', arrowHandler);
 
-    $('body').on('click', '.decision-navigation-button', function (event) {
+    $('body').on('click', '.decision-navigation-button', (event) => {
       event.preventDefault();
       const link =
         event.target.tagName === 'A' ? $(event.target).data('link') : $(event.target).parent('a').data('link');

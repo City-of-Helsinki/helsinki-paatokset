@@ -376,7 +376,7 @@ class CaseService {
    * @param \Drupal\paatokset_ahjo_api\Entity\Decision[] $decisions
    *   List of decisions.
    *
-   * @return array<string, Policymaker>
+   * @return array<string, \Drupal\paatokset_ahjo_api\Entity\Policymaker>
    *   Policymakers for given decisions keyed by policymaker ids.
    */
   public function getPolicymakersForDecisions(array $decisions): array {

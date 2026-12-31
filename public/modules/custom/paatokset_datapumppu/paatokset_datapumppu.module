@@ -49,7 +49,7 @@ function _paatokset_datapumppu_invalidate_statement_cache_tags(EntityInterface $
   }
 
   if (!empty($tags)) {
-    /** @var Drupal\Core\Cache\CacheTagsInvalidator $cache_invalidator */
+    /** @var \Drupal\Core\Cache\CacheTagsInvalidator $cache_invalidator */
     $cache_invalidator = \Drupal::service(CacheTagsInvalidatorInterface::class);
     $cache_invalidator->invalidateTags($tags);
   }

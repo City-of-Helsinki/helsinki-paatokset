@@ -34,6 +34,7 @@ content:
     weight: 100
     region: content
 hidden:
+  ai_summary: true
   field_first_name: true
   field_last_name: true
   field_policymaker_existing: true

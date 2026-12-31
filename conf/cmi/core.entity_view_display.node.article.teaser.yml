@@ -41,6 +41,7 @@ content:
     weight: 0
     region: content
 hidden:
+  ai_summary: true
   field_author: true
   field_content: true
   field_keywords: true

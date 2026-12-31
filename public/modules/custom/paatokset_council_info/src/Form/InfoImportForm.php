@@ -297,7 +297,7 @@ class InfoImportForm extends FormBase {
    *   Mapped field ID or NULL.
    */
   public static function getFieldKey(string $header): ?string {
-    return match($header) {
+    return match ($header) {
       'Kotikaupunginosa' => 'field_trustee_home_district',
       'Puhelinnumero verkossa' => 'field_trustee_phone',
       'Sähköposti verkossa' => 'field_trustee_email',

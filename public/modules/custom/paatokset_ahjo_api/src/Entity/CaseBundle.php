@@ -199,7 +199,7 @@ class CaseBundle extends Node implements AhjoUpdatableInterface, Confidentiality
    * @param \Drupal\paatokset_ahjo_api\Entity\Decision $decision
    *   Current decision.
    *
-   * @return Decision|null
+   * @return \Drupal\paatokset_ahjo_api\Entity\Decision|null
    *   Adjacent decision in list.
    */
   private function getAdjacentDecision(int $offset, Decision $decision): ?Decision {

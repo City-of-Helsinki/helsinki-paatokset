@@ -22,6 +22,7 @@ content:
     weight: 100
     region: content
 hidden:
+  ai_summary: true
   field_org_level_above_id: true
   field_org_level_below_ids: true
   field_organization_data: true

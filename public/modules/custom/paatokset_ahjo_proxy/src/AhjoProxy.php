@@ -1127,7 +1127,7 @@ class AhjoProxy {
   /**
    * Update decision node based on meeting node data.
    *
-   * @param Drupal\node\NodeInterface $node
+   * @param \Drupal\node\NodeInterface $node
    *   Decision node.
    * @param string $meeting_id
    *   Meeting ID.
@@ -2221,7 +2221,7 @@ class AhjoProxy {
    * @param string $nativeId
    *   Native ID for the file. Should already be urlencoded.
    *
-   * @return GuzzleHttp\Psr7\Response
+   * @return \GuzzleHttp\Psr7\Response
    *   Response from the API.
    */
   public function getFile(string $nativeId): ?Response {

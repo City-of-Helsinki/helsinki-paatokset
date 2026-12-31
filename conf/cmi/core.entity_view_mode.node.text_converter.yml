@@ -1,0 +1,11 @@
+uuid: e9eb25b9-5af3-4ce8-b27e-bfaa2d98bbd5
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+id: node.text_converter
+label: 'Text converter'
+description: 'Used to convert pages to text that is fed to recommendation engine.'
+targetEntityType: node
+cache: true

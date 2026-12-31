@@ -36,7 +36,7 @@ readonly class LanguageSwitcher {
    * hooks forces language switcher to display links to the content in
    * all languages.
    */
-  #[Hook('language_switch_links_alter', order: new OrderAfter(['hdbt_admin_tools']))]
+  #[Hook('language_switch_links_alter', order: new OrderAfter(['helfi_platform_config', 'hdbt_admin_tools']))]
   public function languageSwitchLinksAlter(array &$links, $type, Url $url): void {
     $route_name = $this->routeMatch->getRouteName();
 
@@ -64,9 +64,7 @@ readonly class LanguageSwitcher {
       if (in_array($route_name, ['entity.ahjo_case.canonical', 'paatokset_ahjo_api.browse_policymakers'])) {
         $altUrl = $link['url'];
       }
-      // This relies on the `#untranslated` key set by
-      // hdbt_admin_tools. The hooks from hdbt_admin_tools must be run before
-      // this code is run.
+      // The `#untranslated` key is set by helfi_platform_config.
       elseif ($node instanceof NodeInterface && isset($link['#untranslated']) && $link['#untranslated']) {
         $altUrl = $this->getAltUrlsForNode($node, $langCode);
       }

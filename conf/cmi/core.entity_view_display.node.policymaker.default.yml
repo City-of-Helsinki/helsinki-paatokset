@@ -185,6 +185,7 @@ content:
     weight: 11
     region: content
 hidden:
+  ai_summary: true
   field_contacts: true
   field_custom_menu_links: true
   field_dm_sector: true
